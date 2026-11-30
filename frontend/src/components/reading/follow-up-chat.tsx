@@ -4,11 +4,10 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import { PillButton } from "@/components/common/pill-button";
+import { useAiStream } from "@/hooks/use-ai-stream";
 import {
   fetchSuggestions,
-  StreamError,
   streamFromApi,
-  THINKING_PAUSE_MS,
   type AiReadingRequest,
 } from "@/lib/api/stream";
 import type { FollowUpTurn } from "@/lib/history/types";
@@ -18,10 +17,8 @@ import { stripMarkdown } from "@/lib/tarot/safety";
 import { cn } from "@/lib/utils";
 
 import { AiNotice } from "./ai-notice";
-import { CrisisNotice } from "./crisis-notice";
+import { AiError } from "./ai-error";
 import { ReaderAvatar } from "./reader-avatar";
-
-/** Follow-ups per reading (US-09); the server checks it too. */
 
 interface FollowUpChatProps {
   reader: Reader;
@@ -37,14 +34,6 @@ interface FollowUpChatProps {
   suggest?: typeof fetchSuggestions;
 }
 
-interface Pending {
-  question: string;
-  answer: string;
-  status: "loading" | "streaming" | "error";
-  error?: string;
-  crisis?: boolean;
-}
-
 /** Follow-up chat after the reading: suggested questions plus a chat box (US-09, US-10). */
 export function FollowUpChat({
   reader,
@@ -58,7 +47,9 @@ export function FollowUpChat({
   suggest = fetchSuggestions,
 }: FollowUpChatProps) {
   const [turns, setTurns] = useState<FollowUpTurn[]>(initialTurns);
-  const [pending, setPending] = useState<Pending | null>(null);
+  /** The question being answered right now; its reply streams through `ai`. */
+  const [pending, setPending] = useState<string | null>(null);
+  const ai = useAiStream(stream);
   const [input, setInput] = useState("");
   const [suggestions, setSuggestions] = useState<string[] | null>(
     initialSuggestions?.length ? initialSuggestions : null,
@@ -67,7 +58,7 @@ export function FollowUpChat({
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const remaining = MAX_FOLLOW_UPS - turns.length;
-  const busy = pending?.status === "loading" || pending?.status === "streaming";
+  const busy = ai.busy;
   const usedUp = remaining <= 0;
 
   // Suggested follow-ups: once per reading, then saved with it.
@@ -97,50 +88,34 @@ export function FollowUpChat({
         behavior: "smooth",
         block: "nearest",
       });
-  }, [pending?.status, turns.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ai.status, turns.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ask = async (raw: string) => {
     const question = raw.trim();
     if (!question || busy || usedUp) return;
     setInput("");
-    setPending({ question, answer: "", status: "loading" });
-    try {
-      const answer = await stream(
-        "/api/v1/ai/follow-up",
-        {
-          ...reading,
-          ai_reading: aiReading,
-          history: turns,
-          follow_up: question,
-        },
-        (chunk) =>
-          setPending(
-            (p) => p && { ...p, status: "streaming", answer: p.answer + chunk },
-          ),
-        { minDelayMs: THINKING_PAUSE_MS },
-      );
-      const next = [...turns, { question, answer }];
-      setTurns(next);
-      setPending(null);
-      onTurnsChange?.(next);
-    } catch (e) {
-      // A failed follow-up does not count; it can be retried.
-      setPending(
-        (p) =>
-          p && {
-            ...p,
-            status: "error",
-            error:
-              e instanceof Error
-                ? e.message
-                : "解讀師暫時沒有回應，請稍後再試一次。",
-            crisis: e instanceof StreamError && e.crisis,
-          },
-      );
-    }
+    setPending(question);
+    const answer = await ai.run("/api/v1/ai/follow-up", {
+      ...reading,
+      ai_reading: aiReading,
+      history: turns,
+      follow_up: question,
+    });
+    // A failed follow-up does not count; it stays on screen to retry or cancel.
+    if (answer === null) return;
+    const next = [...turns, { question, answer }];
+    setTurns(next);
+    setPending(null);
+    ai.reset();
+    onTurnsChange?.(next);
   };
 
-  const asked = new Set([...turns.map((t) => t.question), pending?.question]);
+  const cancel = () => {
+    setPending(null);
+    ai.reset();
+  };
+
+  const asked = new Set([...turns.map((t) => t.question), pending]);
   const visibleSuggestions = (suggestions ?? []).filter((s) => !asked.has(s));
 
   return (
@@ -170,38 +145,22 @@ export function FollowUpChat({
             answer={t.answer}
           />
         ))}
-        {pending && (
+        {pending !== null && (
           <Exchange
             reader={reader}
-            question={pending.question}
-            answer={pending.answer}
-            loading={pending.status === "loading"}
-            streaming={pending.status === "streaming"}
+            question={pending}
+            answer={ai.text}
+            loading={ai.status === "loading"}
+            streaming={ai.status === "streaming"}
           >
-            {pending.status === "error" &&
-              (pending.crisis ? (
-                <CrisisNotice message={pending.error ?? ""} />
-              ) : (
-                <div className="border-champagne-soft bg-abyss/60 rounded-xl border p-3 text-center">
-                  <p className="text-cream text-sm">{pending.error}</p>
-                  <div className="mt-2 flex justify-center gap-2">
-                    <PillButton
-                      variant="ghost"
-                      className="px-5 py-2 text-sm"
-                      onClick={() => ask(pending.question)}
-                    >
-                      再試一次
-                    </PillButton>
-                    <PillButton
-                      variant="ghost"
-                      className="px-5 py-2 text-sm"
-                      onClick={() => setPending(null)}
-                    >
-                      取消
-                    </PillButton>
-                  </div>
-                </div>
-              ))}
+            {ai.status === "error" && (
+              <AiError
+                error={ai.error}
+                crisis={ai.crisis}
+                onRetry={() => ask(pending)}
+                onCancel={cancel}
+              />
+            )}
           </Exchange>
         )}
         <div ref={bottomRef} />
@@ -215,7 +174,7 @@ export function FollowUpChat({
         </p>
       ) : (
         <>
-          {!pending && (
+          {pending === null && (
             <div className="mt-4 flex flex-wrap gap-2">
               {suggestions === null ? (
                 <span className="text-muted-foreground animate-pulse text-xs">

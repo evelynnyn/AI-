@@ -1,22 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { PillButton } from "@/components/common/pill-button";
-import {
-  StreamError,
-  streamFromApi,
-  THINKING_PAUSE_MS,
-  type AiReadingRequest,
-} from "@/lib/api/stream";
+import { useAiStream } from "@/hooks/use-ai-stream";
+import { streamFromApi, type AiReadingRequest } from "@/lib/api/stream";
 import type { Reader } from "@/lib/tarot/readers";
 import { stripMarkdown } from "@/lib/tarot/safety";
 
 import { AiNotice } from "./ai-notice";
-import { CrisisNotice } from "./crisis-notice";
+import { AiError } from "./ai-error";
 import { ReaderAvatar } from "./reader-avatar";
-
-type Status = "idle" | "loading" | "streaming" | "done" | "error";
 
 interface ReaderMessageProps {
   reader: Reader;
@@ -38,40 +32,17 @@ export function ReaderMessage({
   onComplete,
   stream = streamFromApi,
 }: ReaderMessageProps) {
-  const [status, setStatus] = useState<Status>(
-    initialText ? "done" : autoStart ? "loading" : "idle",
-  );
-  const [text, setText] = useState(initialText ?? "");
-  const [error, setError] = useState("");
-  /** Self-harm signs: show helplines and no retry (SEC-01 AC4). */
-  const [crisis, setCrisis] = useState(false);
+  const ai = useAiStream(stream, {
+    status: initialText ? "done" : autoStart ? "loading" : "idle",
+    text: initialText ?? "",
+  });
+  const { status, text } = ai;
   const started = useRef(false);
 
   const start = async () => {
     started.current = true;
-    setStatus("loading");
-    setText("");
-    setError("");
-    setCrisis(false);
-    try {
-      const full = await stream(
-        "/api/v1/ai/reading",
-        request,
-        (chunk) => {
-          setStatus("streaming");
-          setText((t) => t + chunk);
-        },
-        { minDelayMs: THINKING_PAUSE_MS },
-      );
-      setStatus("done");
-      onComplete?.(full);
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "解讀師暫時沒有回應，請稍後再試一次。",
-      );
-      setCrisis(e instanceof StreamError && e.crisis);
-      setStatus("error");
-    }
+    const full = await ai.run("/api/v1/ai/reading", request);
+    if (full !== null) onComplete?.(full);
   };
 
   // Start once after mounting; dev mode's mount-unmount-mount clears the first timer.
@@ -130,19 +101,13 @@ export function ReaderMessage({
           </p>
         )}
 
-        {status === "error" && !crisis && (
-          <div className="border-champagne-soft bg-abyss/60 mt-3 rounded-xl border p-4 text-center">
-            <p className="text-cream text-sm">{error}</p>
-            <PillButton variant="ghost" className="mt-3" onClick={start}>
-              再試一次
-            </PillButton>
-          </div>
-        )}
-
-        {status === "error" && crisis && (
-          <div className="mt-3">
-            <CrisisNotice message={error} />
-          </div>
+        {status === "error" && (
+          <AiError
+            error={ai.error}
+            crisis={ai.crisis}
+            onRetry={start}
+            className="mt-3"
+          />
         )}
       </div>
 
