@@ -1,20 +1,19 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { PillButton, PillLink } from "@/components/common/pill-button";
 import { useReadingStore } from "@/hooks/use-reading-store";
+import { useReadingRitual } from "@/hooks/use-reading-ritual";
 import { useSaveReading } from "@/hooks/use-save-reading";
-import type { DrawnCard } from "@/lib/api/client";
-import type { AiReadingRequest } from "@/lib/api/stream";
 import { findCard, getDeck } from "@/lib/tarot/decks";
 import {
   DEFAULT_READER_ID,
   findReader,
   type ReaderId,
 } from "@/lib/tarot/readers";
-import { shuffleDeck, type PileCard } from "@/lib/tarot/shuffle";
+import { toAiRequest } from "@/lib/tarot/reading";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
 
 import { CardFan, type FanOrigin } from "./card-fan";
@@ -25,49 +24,31 @@ import { ReadingResult } from "./reading-result";
 import { ShuffleStep } from "./shuffle-step";
 import { SpreadBoard, type SlotCard } from "./spread-board";
 
-type Phase = "question" | "shuffle" | "pick" | "reveal";
-
 /**
- * The reading ritual: question → shuffle → pick from the fan (cards fly to the spread)
- * → flip one by one → result (US-01..US-06). Saved as soon as every card is drawn (US-13).
+ * The reading ritual on screen: question → shuffle → pick from the fan (cards fly to
+ * the spread) → flip one by one → result (US-01..US-06). The steps live in
+ * useReadingRitual; this component adds the screens, the flying cards and saving (US-13).
  */
 export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
   const spread = SPREADS[spreadId];
   const deck = getDeck(spread.deckId);
-  const need = spread.positions.length;
+  const ritual = useReadingRitual(spread, deck);
+  const { phase, need, picked, drawn } = ritual;
   const store = useReadingStore();
-
-  const [phase, setPhase] = useState<Phase>("question");
-  const [question, setQuestion] = useState("");
-  const [readerId, setReaderId] = useState<ReaderId>(DEFAULT_READER_ID);
   const {
     save: saveReading,
     reset: resetSave,
     recordId,
     saveFailed,
   } = useSaveReading(store);
+
+  const [question, setQuestion] = useState("");
+  const [readerId, setReaderId] = useState<ReaderId>(DEFAULT_READER_ID);
   const [createdAt, setCreatedAt] = useState(() => new Date().toISOString());
-  const [shuffled, setShuffled] = useState<PileCard[]>([]);
-  /** Index in the shuffled pile for each spread position, in order. */
-  const [pickedIdx, setPickedIdx] = useState<number[]>([]);
-  const [placed, setPlaced] = useState<boolean[]>(() =>
-    Array(need).fill(false),
-  );
-  const [flipped, setFlipped] = useState<boolean[]>(() =>
-    Array(need).fill(false),
-  );
   const [flights, setFlights] = useState<Flight[]>([]);
-  const [showResult, setShowResult] = useState(false);
 
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const resultRef = useRef<HTMLDivElement>(null);
-
-  const pickedSet = useMemo(() => new Set(pickedIdx), [pickedIdx]);
-  const drawn: DrawnCard[] = pickedIdx.map((i, slot) => ({
-    position: spread.positions[slot].id,
-    card_id: shuffled[i].cardId,
-    reversed: shuffled[i].orientation === "reversed",
-  }));
 
   const slotCards: (SlotCard | null)[] = spread.positions.map((_, slot) => {
     const d = drawn[slot];
@@ -79,30 +60,23 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-  const handleShuffled = () => {
-    setShuffled(shuffleDeck(deck.cards, deck.supportsReversed));
-    setPhase("pick");
-    scrollTop();
-  };
-
-  const markPlaced = (slot: number) =>
-    setPlaced((p) => p.map((v, i) => v || i === slot));
-
-  const save = (cards: DrawnCard[]) => {
-    setCreatedAt(new Date().toISOString());
-    saveReading({
-      question: question.trim(),
-      spread: spreadId,
-      reader: readerId,
-      cards,
-    });
-  };
+  useEffect(() => {
+    if (!ritual.showResult) return;
+    const t = setTimeout(
+      () =>
+        resultRef.current?.scrollIntoView?.({
+          behavior: "smooth",
+          block: "start",
+        }),
+      100,
+    );
+    return () => clearTimeout(t);
+  }, [ritual.showResult]);
 
   const handlePick = (index: number, from: FanOrigin) => {
-    if (pickedIdx.length >= need || pickedSet.has(index)) return;
-    const slot = pickedIdx.length;
-    const next = [...pickedIdx, index];
-    setPickedIdx(next);
+    const result = ritual.pick(index);
+    if (!result) return;
+    const { slot, complete } = result;
 
     const target = slotRefs.current[slot]?.getBoundingClientRect();
     if (target) {
@@ -116,75 +90,40 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
         },
       ]);
     } else {
-      markPlaced(slot);
+      ritual.place(slot);
     }
 
-    if (next.length === need) {
-      save(
-        next.map((i, s) => ({
-          position: spread.positions[s].id,
-          card_id: shuffled[i].cardId,
-          reversed: shuffled[i].orientation === "reversed",
-        })),
-      );
+    if (complete) {
+      setCreatedAt(new Date().toISOString());
+      saveReading({
+        question: question.trim(),
+        spread: spreadId,
+        reader: readerId,
+        cards: complete,
+      });
     }
   };
-
-  const allPlaced = placed.every(Boolean);
-  const allFlipped = flipped.every(Boolean);
-
-  useEffect(() => {
-    if (phase !== "pick" || !allPlaced) return;
-    const t = setTimeout(() => setPhase("reveal"), 350);
-    return () => clearTimeout(t);
-  }, [phase, allPlaced]);
-
-  useEffect(() => {
-    if (phase !== "reveal" || !allFlipped) return;
-    const t = setTimeout(() => {
-      setShowResult(true);
-      setTimeout(
-        () =>
-          resultRef.current?.scrollIntoView?.({
-            behavior: "smooth",
-            block: "start",
-          }),
-        100,
-      );
-    }, 900);
-    return () => clearTimeout(t);
-  }, [phase, allFlipped]);
 
   const handleLanded = (flight: Flight) => {
     setFlights((f) => f.filter((x) => x.key !== flight.key));
-    markPlaced(flight.slot);
+    ritual.place(flight.slot);
   };
 
-  const flip = (slot: number) =>
-    setFlipped((f) => f.map((v, i) => v || i === slot));
-  const flipAll = () =>
-    spread.positions.forEach((_, i) => setTimeout(() => flip(i), i * 250));
-
   const restart = () => {
-    setPhase("question");
+    ritual.restart();
     setQuestion("");
-    setShuffled([]);
-    setPickedIdx([]);
-    setPlaced(Array(need).fill(false));
-    setFlipped(Array(need).fill(false));
     setFlights([]);
-    setShowResult(false);
     resetSave();
     scrollTop();
   };
 
   const reader = findReader(readerId);
-  const aiRequest: AiReadingRequest = {
+  const aiRequest = toAiRequest({
     reader: readerId,
     spread: spreadId,
-    question: question.trim(),
-    cards: drawn.map(({ card_id, reversed }) => ({ card_id, reversed })),
-  };
+    question,
+    cards: drawn,
+  });
 
   return (
     <>
@@ -198,14 +137,20 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
             readerId={readerId}
             onReaderChange={setReaderId}
             onSubmit={() => {
-              setPhase("shuffle");
+              ritual.startShuffle();
               scrollTop();
             }}
           />
         )}
 
         {phase === "shuffle" && (
-          <ShuffleStep key="shuffle" onDone={handleShuffled} />
+          <ShuffleStep
+            key="shuffle"
+            onDone={() => {
+              ritual.finishShuffle();
+              scrollTop();
+            }}
+          />
         )}
 
         {(phase === "pick" || phase === "reveal") && (
@@ -223,10 +168,10 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
             </h1>
             <p className="text-muted-foreground mt-2 min-h-5 text-sm">
               {phase === "pick"
-                ? pickedIdx.length < need
-                  ? `憑直覺抽出第 ${pickedIdx.length + 1} 張牌：「${spread.positions[pickedIdx.length].label}」（${pickedIdx.length} / ${need}）`
+                ? picked.length < need
+                  ? `憑直覺抽出第 ${picked.length + 1} 張牌：「${spread.positions[picked.length].label}」（${picked.length} / ${need}）`
                   : "牌已抽齊"
-                : allFlipped
+                : ritual.allFlipped
                   ? "牌已全部翻開"
                   : "輕觸牌卡，一張一張翻開"}
             </p>
@@ -237,10 +182,10 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
                 columns={spread.columns}
                 deckHasReversed={deck.supportsReversed}
                 cards={slotCards}
-                placed={placed}
-                flipped={flipped}
+                placed={ritual.placed}
+                flipped={ritual.flipped}
                 canFlip={phase === "reveal"}
-                onFlip={flip}
+                onFlip={ritual.flip}
                 slotRefs={slotRefs}
               />
             </div>
@@ -255,17 +200,21 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
                   exit={{ opacity: 0, y: 60, transition: { duration: 0.4 } }}
                 >
                   <CardFan
-                    count={shuffled.length}
-                    picked={pickedSet}
-                    disabled={pickedIdx.length >= need}
+                    count={ritual.pileSize}
+                    picked={ritual.pickedSet}
+                    disabled={ritual.full}
                     onPick={handlePick}
                   />
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {phase === "reveal" && !allFlipped && need > 1 && (
-              <PillButton variant="ghost" className="mt-8" onClick={flipAll}>
+            {phase === "reveal" && !ritual.allFlipped && need > 1 && (
+              <PillButton
+                variant="ghost"
+                className="mt-8"
+                onClick={ritual.flipAll}
+              >
                 全部翻開
               </PillButton>
             )}
@@ -274,7 +223,7 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
       </AnimatePresence>
 
       <AnimatePresence>
-        {showResult && (
+        {ritual.showResult && (
           <motion.div
             ref={resultRef}
             key="result"

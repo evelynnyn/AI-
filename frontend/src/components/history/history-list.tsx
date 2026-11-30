@@ -9,6 +9,7 @@ import { ReadingResult } from "@/components/reading/reading-result";
 import { subscribeLocal } from "@/lib/history/local-store";
 import type { ReadingStore, SavedReading } from "@/lib/history/types";
 import { cardName } from "@/lib/tarot/decks";
+import { toAiRequest } from "@/lib/tarot/reading";
 import { findReader } from "@/lib/tarot/readers";
 import { SPREADS, isSpreadId } from "@/lib/tarot/spreads";
 
@@ -168,15 +169,7 @@ function HistoryItem({
                 extra={
                   <ReaderSection
                     reader={reader}
-                    reading={{
-                      reader: reading.reader,
-                      spread: reading.spread,
-                      question: reading.question,
-                      cards: reading.cards.map(({ card_id, reversed }) => ({
-                        card_id,
-                        reversed,
-                      })),
-                    }}
+                    reading={toAiRequest(reading)}
                     recordId={reading.id}
                     store={store}
                     initialAiReading={reading.interpretation}
