@@ -23,7 +23,13 @@ describe("LoginForm", () => {
   });
 
   it("US-29 AC4: shows validation messages in Traditional Chinese", async () => {
-    render(<LoginForm next="/readings" callbackFailed={false} />);
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "登入" }));
 
@@ -37,7 +43,13 @@ describe("LoginForm", () => {
       data: { session: {} },
       error: null,
     });
-    render(<LoginForm next="/readings" callbackFailed={false} />);
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
 
     await userEvent.type(
       screen.getByLabelText("電子郵件"),
@@ -58,7 +70,13 @@ describe("LoginForm", () => {
       data: { session: null },
       error: { code: "invalid_credentials" },
     });
-    render(<LoginForm next="/readings" callbackFailed={false} />);
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
 
     await userEvent.type(
       screen.getByLabelText("電子郵件"),
@@ -76,7 +94,13 @@ describe("LoginForm", () => {
       data: { session: null },
       error: { code: "user_already_exists" },
     });
-    render(<LoginForm next="/readings" callbackFailed={false} />);
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "建立帳號" }));
     await userEvent.type(
@@ -96,5 +120,25 @@ describe("LoginForm", () => {
       await screen.findByText("這個電子郵件已經註冊過，請直接登入"),
     ).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("US-29 AC10: the Google button shows only when Google sign-in is turned on", () => {
+    const { rerender } = render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: "使用 Google 帳號登入" }),
+    ).toBeNull();
+
+    rerender(
+      <LoginForm next="/readings" callbackFailed={false} googleEnabled />,
+    );
+    expect(
+      screen.getByRole("button", { name: "使用 Google 帳號登入" }),
+    ).toBeInTheDocument();
   });
 });

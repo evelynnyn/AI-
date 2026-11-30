@@ -37,9 +37,12 @@ const AUTH_ERRORS: Record<string, string> = {
 export function LoginForm({
   next,
   callbackFailed,
+  googleEnabled,
 }: {
   next: string;
   callbackFailed: boolean;
+  /** Show Google sign-in only when the Supabase project has it turned on. */
+  googleEnabled: boolean;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("sign-in");
@@ -154,13 +157,17 @@ export function LoginForm({
           </Button>
         </form>
 
-        <div className="text-muted-foreground flex items-center gap-2 text-xs">
-          <span className="bg-border h-px flex-1" />或
-          <span className="bg-border h-px flex-1" />
-        </div>
-        <Button variant="outline" onClick={signInWithGoogle}>
-          使用 Google 帳號登入
-        </Button>
+        {googleEnabled && (
+          <>
+            <div className="text-muted-foreground flex items-center gap-2 text-xs">
+              <span className="bg-border h-px flex-1" />或
+              <span className="bg-border h-px flex-1" />
+            </div>
+            <Button variant="outline" onClick={signInWithGoogle}>
+              使用 Google 帳號登入
+            </Button>
+          </>
+        )}
 
         <p className="text-muted-foreground text-center text-sm">
           {isSignIn ? "還沒有帳號？" : "已經有帳號了？"}

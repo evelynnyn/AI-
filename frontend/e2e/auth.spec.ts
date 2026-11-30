@@ -38,6 +38,11 @@ test("US-29 / US-13 / US-30: sign up, save a three-card reading to the account, 
     await expect(page).toHaveURL(/\/readings/, { timeout: 30_000 });
   });
 
+  await test.step("US-29 AC11: a signed-in user opening /login goes straight on", async () => {
+    await page.goto("/login?next=%2Freadings");
+    await expect(page).toHaveURL(/\/readings$/);
+  });
+
   await test.step("US-13 AC7: an empty history shows the empty state", async () => {
     await expect(page.getByText("還沒有占卜紀錄")).toBeVisible();
   });
