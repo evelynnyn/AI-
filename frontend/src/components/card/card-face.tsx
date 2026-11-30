@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 import type { BaseCard, CardFaceInfo } from "@/lib/tarot/decks";
 import { cn } from "@/lib/utils";
 
@@ -9,21 +7,18 @@ interface CardFaceProps {
   /** Reversed cards turn the whole face 180 degrees (US-05). */
   reversed?: boolean;
   className?: string;
-  /** next/image sizes: the shown width, so the browser downloads a fitting image (US-18). */
-  sizes?: string;
 }
 
 /**
- * Card face (US-16, US-20). With an illustration: art in the middle, a champagne SVG
- * frame and the Chinese name below. Without one: a text card with number, symbol and
- * names. Text uses cqw units so the layout scales with the card.
+ * Card face (US-16, US-20): every card shares one look, a dark wine card in a champagne
+ * frame with its number, symbol and names. There are no illustrations, so nothing is
+ * downloaded per card (US-18). Text uses cqw units so the layout scales with the card.
  */
 export function CardFace({
   card,
   face,
   reversed = false,
   className,
-  sizes = "(max-width: 640px) 30vw, 160px",
 }: CardFaceProps) {
   return (
     <div
@@ -34,55 +29,21 @@ export function CardFace({
       )}
     >
       <div className={cn("absolute inset-0", reversed && "rotate-180")}>
-        {card.image ? (
-          <IllustratedFace card={card} src={card.image} sizes={sizes} />
-        ) : (
-          <TextFace card={card} face={face} />
-        )}
+        <TextFace card={card} face={face} />
       </div>
     </div>
   );
 }
 
-/* Art window x 4.2–65.8, y 4.2–96.6 of 70×120 (exactly 2:3); the frame below uses the same numbers. */
-const ART = { left: "6%", top: "3.5%", width: "88%", height: "77%" };
-
-function IllustratedFace({
-  card,
-  src,
-  sizes,
-}: {
-  card: BaseCard;
-  src: string;
-  sizes: string;
-}) {
-  return (
-    <div className="from-surface to-abyss absolute inset-0 bg-linear-to-b">
-      <div className="bg-surface absolute overflow-hidden" style={ART}>
-        <Image
-          src={src}
-          alt={card.nameZh}
-          fill
-          sizes={sizes}
-          className="object-cover"
-        />
-      </div>
-      <CardFrame />
-      <div className="absolute inset-x-[10%] top-[81%] bottom-[3%] flex items-center justify-center">
-        <span className="font-serif-tc text-cream text-[11.5cqw] leading-none font-bold tracking-[0.12em] whitespace-nowrap">
-          {card.nameZh}
-        </span>
-      </div>
-    </div>
-  );
-}
+/* Inner window x 4.2–65.8, y 4.2–96.6 of 70×120; the frame below uses the same numbers. */
+const WINDOW = { left: "6%", top: "3.5%", width: "88%", height: "77%" };
 
 const sparkle = (cx: number, cy: number, r: number) =>
   `M${cx} ${cy - r}L${cx + r * 0.25} ${cy - r * 0.25}L${cx + r} ${cy}L${cx + r * 0.25} ${cy + r * 0.25}L${cx} ${cy + r}L${cx - r * 0.25} ${cy + r * 0.25}L${cx - r} ${cy}L${cx - r * 0.25} ${cy - r * 0.25}Z`;
 const diamond = (cx: number, cy: number, r: number) =>
   `M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z`;
 
-/** Champagne line frame: double outer border, art window, corner diamonds, name sparkles. */
+/** Champagne line frame: double outer border, inner window, corner diamonds, name sparkles. */
 function CardFrame() {
   return (
     <svg
@@ -137,27 +98,25 @@ function CardFrame() {
   );
 }
 
-/** Text card for cards without art: cream paper with wine and dark ink (US-20). */
+/** Number at the top, symbol in the middle, English name below; Chinese name under the window. */
 function TextFace({ card, face }: { card: BaseCard; face: CardFaceInfo }) {
   return (
-    <div className="bg-cream absolute inset-0 p-[4cqw]">
-      <div className="border-wine outline-champagne flex h-full flex-col items-center justify-between rounded-[4cqw] border px-[5cqw] py-[7cqw] text-center outline outline-1 outline-offset-[1.5cqw]">
-        <span className="font-display text-wine text-[14cqw] leading-none font-semibold">
+    <div className="from-surface to-abyss absolute inset-0 bg-linear-to-b">
+      <div
+        className="absolute flex flex-col items-center justify-between py-[7cqw] text-center"
+        style={WINDOW}
+      >
+        <span className="font-display text-champagne text-[13cqw] leading-none font-semibold tracking-[0.08em]">
           {face.label}
         </span>
-        <span
-          className={cn(
-            "flex flex-1 items-center justify-center",
-            face.accentClass,
-          )}
-        >
+        <span className="text-champagne flex flex-1 items-center justify-center">
           {face.iconPaths ? (
             <svg
               viewBox="0 0 24 24"
-              className="size-[42cqw]"
+              className="size-[40cqw]"
               fill="none"
               stroke="currentColor"
-              strokeWidth={1.2}
+              strokeWidth={1.1}
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -166,16 +125,27 @@ function TextFace({ card, face }: { card: BaseCard; face: CardFaceInfo }) {
               ))}
             </svg>
           ) : (
-            <span className="text-[40cqw] leading-none">{face.symbol}</span>
+            <span
+              className={cn(
+                "leading-none whitespace-nowrap",
+                // "10♠" is wider than "7♠" or a single glyph, so it gets a smaller size.
+                (face.symbol?.replace(/︎/g, "").length ?? 0) > 2
+                  ? "text-[27cqw]"
+                  : "text-[34cqw]",
+              )}
+            >
+              {face.symbol}
+            </span>
           )}
         </span>
-        <span>
-          <span className="font-serif-tc text-abyss block text-[13cqw] leading-tight font-bold">
-            {card.nameZh}
-          </span>
-          <span className="font-display text-wine mt-[1cqw] block text-[8.5cqw] leading-tight italic">
-            {card.nameEn}
-          </span>
+        <span className="font-display text-muted-foreground text-[8cqw] leading-tight italic">
+          {card.nameEn}
+        </span>
+      </div>
+      <CardFrame />
+      <div className="absolute inset-x-[10%] top-[81%] bottom-[3%] flex items-center justify-center">
+        <span className="font-serif-tc text-cream text-[11.5cqw] leading-none font-bold tracking-[0.12em] whitespace-nowrap">
+          {card.nameZh}
         </span>
       </div>
     </div>

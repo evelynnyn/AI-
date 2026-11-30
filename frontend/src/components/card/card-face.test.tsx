@@ -14,21 +14,43 @@ import { CardFace } from "./card-face";
 const card = (id: string) => findCard("tarot", id) as TarotCard;
 
 describe("CardFace", () => {
-  it("US-16 AC1 / US-18 AC1 / AC4: illustrated cards show the WebP art and the Chinese name", () => {
-    const star = card("star");
-    render(
-      <CardFace card={star} face={tarotDeck.getFaceInfo(star)} sizes="105px" />,
+  it("US-16 AC1 / US-18 AC1: major, minor and Lenormand cards share one drawn face, no images", () => {
+    const faces = [
+      { c: card("star"), f: tarotDeck.getFaceInfo(card("star")) },
+      {
+        c: card("five-of-cups"),
+        f: tarotDeck.getFaceInfo(card("five-of-cups")),
+      },
+      {
+        c: findCard("lenormand", "rider") as LenormandCard,
+        f: lenormandDeck.getFaceInfo(
+          findCard("lenormand", "rider") as LenormandCard,
+        ),
+      },
+    ];
+    const { container } = render(
+      <>
+        {faces.map(({ c, f }) => (
+          <CardFace key={c.id} card={c} face={f} />
+        ))}
+      </>,
     );
 
-    const face = screen.getByTestId("card-face");
-    const img = within(face).getByRole("img", { name: "星星" });
-    expect(img.getAttribute("src")).toContain("star.webp");
-    expect(img).toHaveAttribute("loading", "lazy");
-    expect(img).toHaveAttribute("sizes", "105px");
-    expect(within(face).getByText("星星")).toBeInTheDocument();
+    expect(container.querySelectorAll("img")).toHaveLength(0);
+    const rendered = screen.getAllByTestId("card-face");
+    expect(rendered).toHaveLength(3);
+    // Same layers on every card: background, inner window, frame, Chinese name.
+    const layers = rendered.map((el) =>
+      [...el.firstElementChild!.firstElementChild!.children].map(
+        (n) => n.tagName,
+      ),
+    );
+    expect(new Set(layers.map((l) => l.join())).size).toBe(1);
+    expect(within(rendered[0]).getByText("星星")).toBeInTheDocument();
+    expect(within(rendered[2]).getByText("騎士")).toBeInTheDocument();
   });
 
-  it("US-20 AC1: cards without art show a text card", () => {
+  it("US-20 AC1: a card shows its corner label, Chinese and English names", () => {
     const ace = card("ace-of-cups");
     render(<CardFace card={ace} face={tarotDeck.getFaceInfo(ace)} />);
 

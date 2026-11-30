@@ -26,19 +26,21 @@ describe("tarot deck", () => {
     );
   });
 
-  it("US-16 AC1: all 22 major arcana have illustrations", () => {
-    const majors = tarotDeck.cards.filter((c) => c.arcana === "major");
+  it("US-18 AC1: no card in either deck points at an image file", () => {
+    const cards = [...tarotDeck.cards, ...lenormandDeck.cards];
 
-    expect(majors).toHaveLength(22);
-    expect(majors.every((c) => c.image?.endsWith(".webp"))).toBe(true);
+    expect(cards).toHaveLength(78 + 36);
+    expect(cards.filter((c) => "image" in c)).toEqual([]);
   });
 
-  it("US-20 AC1: cards without art get a text face with a corner label", () => {
-    const ace = tarot("ace-of-cups");
-
-    expect(ace.image).toBeNull();
-    expect(tarotDeck.getFaceInfo(ace).label).toBe("A");
+  it("US-20 AC1: every tarot card gets a corner label and a symbol", () => {
     expect(tarotDeck.getFaceInfo(tarot("star")).label).toBe("XVII");
+    expect(tarotDeck.getFaceInfo(tarot("ace-of-cups")).label).toBe("A");
+    for (const card of tarotDeck.cards) {
+      const face = tarotDeck.getFaceInfo(card);
+      expect(face.label, card.id).not.toBe("");
+      expect(face.symbol ?? face.iconPaths, card.id).toBeTruthy();
+    }
   });
 
   it("US-06 AC2 / US-08 AC8: three-card summary tells the past, present and future story", () => {

@@ -32,7 +32,7 @@ The backend streams readings from an LLM (`/api/v1/ai/reading`, `/follow-up`, `/
 Set `LLM_PROVIDER` in `backend/.env`: `anthropic` (Claude, needs `ANTHROPIC_API_KEY`), `openai`, `groq`,
 or `mock` for fake replies with no key and no cost. Keys stay on the server; see `backend/.env.example`.
 Card, spread and reader data live in `backend/app/catalog/`; `frontend/src/data/catalog/` holds display copies
-(copy the JSON over after editing it, `catalog.test.ts` checks they match). Card art is in `frontend/public/cards/`.
+(copy the JSON over after editing it, `catalog.test.ts` checks they match). Card faces are drawn in code (`components/card/card-face.tsx`); there are no card images.
 
 ## Cloud Supabase
 

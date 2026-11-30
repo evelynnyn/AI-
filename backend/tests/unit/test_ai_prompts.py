@@ -35,13 +35,13 @@ def test_us08_ac2_context_lists_positions_cards_orientation_and_length() -> None
     assert "總長度目標約 400 到 550 字" in text
 
 
-def test_us08_ac3_only_illustrated_cards_get_a_scene() -> None:
+def test_us08_ac3_cards_are_sent_by_meaning_without_picture_descriptions() -> None:
     text = ai_prompts.build_reading_context(context("three", THREE_CARDS))
     fool = text.split("\n1. ")[1].split("\n2. ")[0]
-    ace = text.split("\n3. ")[1]
 
-    assert "畫面：年輕人披著酒紅斗篷" in fool
-    assert "畫面：（這張牌沒有插畫，請只談牌義，不要描述畫面）" in ace
+    assert "愚者（The Fool）" in fool
+    assert "參考關鍵字：" in fool
+    assert "畫面" not in text
 
 
 def test_us08_ac6_lenormand_cards_are_never_reversed() -> None:
@@ -86,7 +86,8 @@ def test_us11_ac1_rules_ask_for_spoken_style_and_emotion_first(reader: str) -> N
 
     assert "用口語，像面對面聊天" in system
     assert "先回應使用者的心情或處境" in system
-    assert "描述牌面上的畫面細節" in system
+    assert "不要描述牌面上的人物或場景" in system
+    assert "畫面細節" not in system
 
 
 def test_sec01_ac3_rules_list_every_helpline() -> None:

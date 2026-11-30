@@ -95,7 +95,6 @@ export function ReadingResult({
                 face={deck.getFaceInfo(card)}
                 reversed={reversed}
                 className="w-16 shrink-0 self-start sm:w-20"
-                sizes="80px"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-champagne text-xs tracking-[0.15em]">

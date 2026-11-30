@@ -14,8 +14,6 @@ export interface BaseCard {
   id: string;
   nameZh: string;
   nameEn: string;
-  /** Illustration (e.g. /cards/fool.webp); null shows a text card (US-20). */
-  image: string | null;
 }
 
 export interface TarotCard extends BaseCard {

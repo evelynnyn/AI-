@@ -50,13 +50,6 @@ export function SpreadBoard({
       : rows === 1
         ? "w-[27vw] max-w-40 sm:w-40"
         : "w-[19vw] max-w-24 sm:w-28";
-  // Matches the widths above so only the needed image size downloads
-  const imageSizes =
-    positions.length === 1
-      ? "(max-width: 640px) 144px, 176px"
-      : rows === 1
-        ? "(max-width: 640px) 27vw, 160px"
-        : "(max-width: 640px) 19vw, 112px";
 
   return (
     <div
@@ -87,7 +80,6 @@ export function SpreadBoard({
                   flipped={flipped[i]}
                   onFlip={canFlip ? () => onFlip(i) : undefined}
                   className="absolute inset-0 w-full"
-                  sizes={imageSizes}
                 />
               )}
             </div>

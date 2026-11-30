@@ -17,8 +17,7 @@
       "缺乏計畫"
     ],
     "uprightMeaning": "一段全新旅程正要開始。帶著信任與好奇踏出去，不必事事想清楚，你的天真正是此刻最大的力量。",
-    "reversedMeaning": "衝動、魯莽，或因害怕未知而遲遲不敢出發。檢查一下：你是缺乏準備，還是缺乏勇氣？",
-    "image": "/cards/fool.webp"
+    "reversedMeaning": "衝動、魯莽，或因害怕未知而遲遲不敢出發。檢查一下：你是缺乏準備，還是缺乏勇氣？"
   },
   {
     "id": "magician",
@@ -38,8 +37,7 @@
       "能力未發揮"
     ],
     "uprightMeaning": "你手上已經握有需要的一切工具。把想法化為行動的時刻到了，專注意志，就能讓事情成形。",
-    "reversedMeaning": "能力未被發揮、計畫流於空談，或有人言過其實。留意操弄與自我欺騙。",
-    "image": "/cards/magician.webp"
+    "reversedMeaning": "能力未被發揮、計畫流於空談，或有人言過其實。留意操弄與自我欺騙。"
   },
   {
     "id": "high-priestess",
@@ -59,8 +57,7 @@
       "表面化"
     ],
     "uprightMeaning": "答案不在外面，而在你內心深處。放慢腳步，傾聽直覺與夢境，有些事還不到揭曉的時候。",
-    "reversedMeaning": "忽略內在聲音、過度依賴他人意見，或隱藏的資訊即將浮出水面。",
-    "image": "/cards/high-priestess.webp"
+    "reversedMeaning": "忽略內在聲音、過度依賴他人意見，或隱藏的資訊即將浮出水面。"
   },
   {
     "id": "empress",
@@ -80,8 +77,7 @@
       "創造力枯竭"
     ],
     "uprightMeaning": "豐收與孕育的能量。適合照顧自己、享受感官之美，也代表創作、關係或計畫正在開花結果。",
-    "reversedMeaning": "過度付出而忽略自己、創造力枯竭，或依賴與佔有。先把愛還給自己。",
-    "image": "/cards/empress.webp"
+    "reversedMeaning": "過度付出而忽略自己、創造力枯竭，或依賴與佔有。先把愛還給自己。"
   },
   {
     "id": "emperor",
@@ -101,8 +97,7 @@
       "失去立場"
     ],
     "uprightMeaning": "建立結構、設下規則、承擔責任。以理性與紀律掌握局面，你有能力成為可靠的支柱。",
-    "reversedMeaning": "控制欲過強、僵化固執，或在權威面前失去自己的立場。",
-    "image": "/cards/emperor.webp"
+    "reversedMeaning": "控制欲過強、僵化固執，或在權威面前失去自己的立場。"
   },
   {
     "id": "hierophant",
@@ -122,8 +117,7 @@
       "教條"
     ],
     "uprightMeaning": "向傳統、制度或有經驗的導師學習。遵循既有的道路，會帶來穩定與歸屬感。",
-    "reversedMeaning": "挑戰既定規範、走自己的路；或是盲從教條，被「應該」綁住。",
-    "image": "/cards/hierophant.webp"
+    "reversedMeaning": "挑戰既定規範、走自己的路；或是盲從教條，被「應該」綁住。"
   },
   {
     "id": "lovers",
@@ -143,8 +137,7 @@
       "猶豫"
     ],
     "uprightMeaning": "深刻的連結與吸引，也代表一個重要的選擇。依循你真正的價值觀，而不只是一時的喜好。",
-    "reversedMeaning": "關係失衡、價值觀衝突，或在選擇面前猶豫不決。",
-    "image": "/cards/lovers.webp"
+    "reversedMeaning": "關係失衡、價值觀衝突，或在選擇面前猶豫不決。"
   },
   {
     "id": "chariot",
@@ -164,8 +157,7 @@
       "用力過猛"
     ],
     "uprightMeaning": "以堅定意志駕馭相反的力量，朝目標全速前進。自律帶來勝利。",
-    "reversedMeaning": "方向迷失、失去控制，或用力過猛。先停下來確認自己要去哪裡。",
-    "image": "/cards/chariot.webp"
+    "reversedMeaning": "方向迷失、失去控制，或用力過猛。先停下來確認自己要去哪裡。"
   },
   {
     "id": "strength",
@@ -185,8 +177,7 @@
       "壓抑"
     ],
     "uprightMeaning": "真正的力量是溫柔的。以耐心與慈悲馴服內心的猛獸，你比自己以為的更堅強。",
-    "reversedMeaning": "自我懷疑、情緒失控，或用壓抑代替面對。對自己溫柔一點。",
-    "image": "/cards/strength.webp"
+    "reversedMeaning": "自我懷疑、情緒失控，或用壓抑代替面對。對自己溫柔一點。"
   },
   {
     "id": "hermit",
@@ -206,8 +197,7 @@
       "封閉"
     ],
     "uprightMeaning": "退一步、與自己獨處。提著內在的燈，在安靜中找到真正的答案。",
-    "reversedMeaning": "過度孤立、與世隔絕；或是害怕獨處，不斷用外界填滿自己。",
-    "image": "/cards/hermit.webp"
+    "reversedMeaning": "過度孤立、與世隔絕；或是害怕獨處，不斷用外界填滿自己。"
   },
   {
     "id": "wheel-of-fortune",
@@ -227,8 +217,7 @@
       "時機未到"
     ],
     "uprightMeaning": "命運之輪正在轉動，好運與轉機到來。順勢而為，抓住變化中的機會。",
-    "reversedMeaning": "暫時的低潮或阻礙。記得輪子會繼續轉，抗拒改變只會更辛苦。",
-    "image": "/cards/wheel-of-fortune.webp"
+    "reversedMeaning": "暫時的低潮或阻礙。記得輪子會繼續轉，抗拒改變只會更辛苦。"
   },
   {
     "id": "justice",
@@ -248,8 +237,7 @@
       "偏頗"
     ],
     "uprightMeaning": "誠實面對事實，做出公正的決定。你種下的因，正在結出相應的果。",
-    "reversedMeaning": "不公平、逃避責任，或對自己不誠實。有些帳終究要面對。",
-    "image": "/cards/justice.webp"
+    "reversedMeaning": "不公平、逃避責任，或對自己不誠實。有些帳終究要面對。"
   },
   {
     "id": "hanged-man",
@@ -269,8 +257,7 @@
       "抗拒放手"
     ],
     "uprightMeaning": "暫時停下、換個角度看世界。看似被困住，其實是醞釀與領悟的時刻。",
-    "reversedMeaning": "無謂的拖延、為犧牲而犧牲，或抗拒必要的放手。",
-    "image": "/cards/hanged-man.webp"
+    "reversedMeaning": "無謂的拖延、為犧牲而犧牲，或抗拒必要的放手。"
   },
   {
     "id": "death",
@@ -290,8 +277,7 @@
       "緊抓不放"
     ],
     "uprightMeaning": "一個階段的結束，為新的開始騰出空間。放下已經完成使命的事物，蛻變正在發生。",
-    "reversedMeaning": "抗拒改變、緊抓不放，讓本該結束的事拖得更久。",
-    "image": "/cards/death.webp"
+    "reversedMeaning": "抗拒改變、緊抓不放，讓本該結束的事拖得更久。"
   },
   {
     "id": "temperance",
@@ -311,8 +297,7 @@
       "步調混亂"
     ],
     "uprightMeaning": "找到中庸之道，把不同的元素慢慢調和。耐心與節奏會帶來療癒。",
-    "reversedMeaning": "失衡、過度或匱乏，生活節奏被打亂。需要重新調整步調。",
-    "image": "/cards/temperance.webp"
+    "reversedMeaning": "失衡、過度或匱乏，生活節奏被打亂。需要重新調整步調。"
   },
   {
     "id": "devil",
@@ -332,8 +317,7 @@
       "重獲自由"
     ],
     "uprightMeaning": "看清讓你上癮或受困的事物：慾望、恐懼、不健康的關係。鎖鏈其實是鬆的。",
-    "reversedMeaning": "開始掙脫束縛、意識到自己的執著，重新拿回主導權。",
-    "image": "/cards/devil.webp"
+    "reversedMeaning": "開始掙脫束縛、意識到自己的執著，重新拿回主導權。"
   },
   {
     "id": "tower",
@@ -353,8 +337,7 @@
       "逃過一劫"
     ],
     "uprightMeaning": "突如其來的變動，打破建立在虛假基礎上的事物。痛，但讓真相得以出現。",
-    "reversedMeaning": "勉強避開了崩塌，或害怕改變而延後必然的瓦解。",
-    "image": "/cards/tower.webp"
+    "reversedMeaning": "勉強避開了崩塌，或害怕改變而延後必然的瓦解。"
   },
   {
     "id": "star",
@@ -374,8 +357,7 @@
       "斷線"
     ],
     "uprightMeaning": "暴風雨過後的寧靜與希望。相信未來，宇宙正在療癒你，也為你指引方向。",
-    "reversedMeaning": "失去信心、感到絕望或與靈感斷線。希望還在，只是暫時看不見。",
-    "image": "/cards/star.webp"
+    "reversedMeaning": "失去信心、感到絕望或與靈感斷線。希望還在，只是暫時看不見。"
   },
   {
     "id": "moon",
@@ -395,8 +377,7 @@
       "真相浮現"
     ],
     "uprightMeaning": "事情並不如表面所見。不安與迷惘浮現，信任直覺，慢慢穿越迷霧。",
-    "reversedMeaning": "迷霧逐漸散去，恐懼被看清，真相慢慢浮出。",
-    "image": "/cards/moon.webp"
+    "reversedMeaning": "迷霧逐漸散去，恐懼被看清，真相慢慢浮出。"
   },
   {
     "id": "sun",
@@ -416,8 +397,7 @@
       "延遲"
     ],
     "uprightMeaning": "光明、溫暖與成功。坦然展現真實的自己，一切都在閃閃發亮。",
-    "reversedMeaning": "快樂被暫時遮蔽，或過度樂觀。光還在，只是需要再等一下。",
-    "image": "/cards/sun.webp"
+    "reversedMeaning": "快樂被暫時遮蔽，或過度樂觀。光還在，只是需要再等一下。"
   },
   {
     "id": "judgement",
@@ -437,8 +417,7 @@
       "遲疑"
     ],
     "uprightMeaning": "聽見內心的召喚，做出重要的決定。回顧過去、原諒自己，迎接新的身分。",
-    "reversedMeaning": "自我批判、逃避召喚，或對過去的決定耿耿於懷。",
-    "image": "/cards/judgement.webp"
+    "reversedMeaning": "自我批判、逃避召喚，或對過去的決定耿耿於懷。"
   },
   {
     "id": "world",
@@ -458,8 +437,7 @@
       "停滯"
     ],
     "uprightMeaning": "一個循環圓滿完成。享受成就與整合的喜悅，下一段旅程即將展開。",
-    "reversedMeaning": "只差臨門一腳、未完成的事，或缺乏收尾。把最後一塊拼圖放上。",
-    "image": "/cards/world.webp"
+    "reversedMeaning": "只差臨門一腳、未完成的事，或缺乏收尾。把最後一塊拼圖放上。"
   },
   {
     "id": "ace-of-wands",
@@ -479,8 +457,7 @@
       "方向不明"
     ],
     "uprightMeaning": "新的靈感與熱情被點燃，是開始行動的好時機。",
-    "reversedMeaning": "熱情受阻、延遲，或動力不足、不知從何開始。",
-    "image": null
+    "reversedMeaning": "熱情受阻、延遲，或動力不足、不知從何開始。"
   },
   {
     "id": "two-of-wands",
@@ -500,8 +477,7 @@
       "猶豫"
     ],
     "uprightMeaning": "站在起點規劃未來，看見更大的世界在等你。",
-    "reversedMeaning": "害怕踏出舒適圈，計畫停留在紙上。",
-    "image": null
+    "reversedMeaning": "害怕踏出舒適圈，計畫停留在紙上。"
   },
   {
     "id": "three-of-wands",
@@ -521,8 +497,7 @@
       "受挫"
     ],
     "uprightMeaning": "向外拓展、眼光放遠，你的努力正在遠方醞釀成果。",
-    "reversedMeaning": "進展延遲、視野受限，或計畫不如預期。",
-    "image": null
+    "reversedMeaning": "進展延遲、視野受限，或計畫不如預期。"
   },
   {
     "id": "four-of-wands",
@@ -542,8 +517,7 @@
       "家庭摩擦"
     ],
     "uprightMeaning": "值得慶祝的里程碑，穩定的基礎與溫暖的歸屬。",
-    "reversedMeaning": "不安定感、慶祝延後，或家庭中的小摩擦。",
-    "image": null
+    "reversedMeaning": "不安定感、慶祝延後，或家庭中的小摩擦。"
   },
   {
     "id": "five-of-wands",
@@ -563,8 +537,7 @@
       "壓抑不滿"
     ],
     "uprightMeaning": "意見衝突、多方角力，良性競爭能激發成長。",
-    "reversedMeaning": "刻意迴避衝突，或內耗終於告一段落。",
-    "image": null
+    "reversedMeaning": "刻意迴避衝突，或內耗終於告一段落。"
   },
   {
     "id": "six-of-wands",
@@ -584,8 +557,7 @@
       "驕傲"
     ],
     "uprightMeaning": "努力被看見，迎來公開的勝利與肯定。",
-    "reversedMeaning": "自信不足、認可遲來，或因驕傲而失足。",
-    "image": null
+    "reversedMeaning": "自信不足、認可遲來，或因驕傲而失足。"
   },
   {
     "id": "seven-of-wands",
@@ -605,8 +577,7 @@
       "被壓倒"
     ],
     "uprightMeaning": "面對挑戰堅守立場，你站在有利的位置。",
-    "reversedMeaning": "疲於防守、想要放棄，感覺被壓倒。",
-    "image": null
+    "reversedMeaning": "疲於防守、想要放棄，感覺被壓倒。"
   },
   {
     "id": "eight-of-wands",
@@ -626,8 +597,7 @@
       "操之過急"
     ],
     "uprightMeaning": "事情快速推進，消息即將到來。",
-    "reversedMeaning": "延誤、方向混亂，或操之過急。",
-    "image": null
+    "reversedMeaning": "延誤、方向混亂，或操之過急。"
   },
   {
     "id": "nine-of-wands",
@@ -647,8 +617,7 @@
       "偏執"
     ],
     "uprightMeaning": "已經走了很遠，再堅持一下，終點就在前方。",
-    "reversedMeaning": "精疲力竭、防衛過度，你需要休息。",
-    "image": null
+    "reversedMeaning": "精疲力竭、防衛過度，你需要休息。"
   },
   {
     "id": "ten-of-wands",
@@ -668,8 +637,7 @@
       "崩潰邊緣"
     ],
     "uprightMeaning": "肩上扛了太多責任，負擔越來越沉重。",
-    "reversedMeaning": "學會放下、分擔或委派，卸下不屬於你的重量。",
-    "image": null
+    "reversedMeaning": "學會放下、分擔或委派，卸下不屬於你的重量。"
   },
   {
     "id": "page-of-wands",
@@ -689,8 +657,7 @@
       "不成熟"
     ],
     "uprightMeaning": "充滿好奇心的新點子或好消息出現。",
-    "reversedMeaning": "三分鐘熱度、消息延遲，或想法不夠成熟。",
-    "image": null
+    "reversedMeaning": "三分鐘熱度、消息延遲，或想法不夠成熟。"
   },
   {
     "id": "knight-of-wands",
@@ -710,8 +677,7 @@
       "半途而廢"
     ],
     "uprightMeaning": "帶著熱情與衝勁勇往直前，充滿冒險精神。",
-    "reversedMeaning": "衝動魯莽、急躁，容易半途而廢。",
-    "image": null
+    "reversedMeaning": "衝動魯莽、急躁，容易半途而廢。"
   },
   {
     "id": "queen-of-wands",
@@ -731,8 +697,7 @@
       "情緒化"
     ],
     "uprightMeaning": "自信溫暖、魅力四射，獨立而有感染力。",
-    "reversedMeaning": "嫉妒、自我懷疑，或情緒起伏劇烈。",
-    "image": null
+    "reversedMeaning": "嫉妒、自我懷疑，或情緒起伏劇烈。"
   },
   {
     "id": "king-of-wands",
@@ -752,8 +717,7 @@
       "期待過高"
     ],
     "uprightMeaning": "有遠見的領導者，果斷而有魄力。",
-    "reversedMeaning": "專斷獨行、急躁，或對他人期待過高。",
-    "image": null
+    "reversedMeaning": "專斷獨行、急躁，或對他人期待過高。"
   },
   {
     "id": "ace-of-cups",
@@ -773,8 +737,7 @@
       "壓抑"
     ],
     "uprightMeaning": "新的情感湧現，愛與直覺滿溢。",
-    "reversedMeaning": "情感封閉、內在空虛，或壓抑真實感受。",
-    "image": null
+    "reversedMeaning": "情感封閉、內在空虛，或壓抑真實感受。"
   },
   {
     "id": "two-of-cups",
@@ -794,8 +757,7 @@
       "分離"
     ],
     "uprightMeaning": "相互吸引、彼此理解的深刻連結。",
-    "reversedMeaning": "關係失衡、溝通斷裂，或心意不再相通。",
-    "image": null
+    "reversedMeaning": "關係失衡、溝通斷裂，或心意不再相通。"
   },
   {
     "id": "three-of-cups",
@@ -815,8 +777,7 @@
       "第三者"
     ],
     "uprightMeaning": "與朋友相聚慶祝，分享喜悅。",
-    "reversedMeaning": "過度放縱、小圈圈，或關係中出現第三者。",
-    "image": null
+    "reversedMeaning": "過度放縱、小圈圈，或關係中出現第三者。"
   },
   {
     "id": "four-of-cups",
@@ -836,8 +797,7 @@
       "覺醒"
     ],
     "uprightMeaning": "對現狀感到倦怠，可能忽略了眼前的機會。",
-    "reversedMeaning": "重新打起精神，願意接受新的可能。",
-    "image": null
+    "reversedMeaning": "重新打起精神，願意接受新的可能。"
   },
   {
     "id": "five-of-cups",
@@ -857,8 +817,7 @@
       "走出悲傷"
     ],
     "uprightMeaning": "沉浸於失去的事物，忘了身後還有留下的。",
-    "reversedMeaning": "慢慢走出悲傷，學會接受與原諒。",
-    "image": null
+    "reversedMeaning": "慢慢走出悲傷，學會接受與原諒。"
   },
   {
     "id": "six-of-cups",
@@ -878,8 +837,7 @@
       "向前看"
     ],
     "uprightMeaning": "懷念過去的美好，舊人舊事重新浮現。",
-    "reversedMeaning": "困在回憶裡，是時候向前看了。",
-    "image": null
+    "reversedMeaning": "困在回憶裡，是時候向前看了。"
   },
   {
     "id": "seven-of-cups",
@@ -899,8 +857,7 @@
       "清醒"
     ],
     "uprightMeaning": "選擇太多、幻想太美，難以分辨真實。",
-    "reversedMeaning": "看清現實，終於能做出決定。",
-    "image": null
+    "reversedMeaning": "看清現實，終於能做出決定。"
   },
   {
     "id": "eight-of-cups",
@@ -920,8 +877,7 @@
       "逃避"
     ],
     "uprightMeaning": "離開不再滿足你的事物，去尋找更深的意義。",
-    "reversedMeaning": "害怕離開、徘徊不定，或逃避問題。",
-    "image": null
+    "reversedMeaning": "害怕離開、徘徊不定，或逃避問題。"
   },
   {
     "id": "nine-of-cups",
@@ -941,8 +897,7 @@
       "內在空虛"
     ],
     "uprightMeaning": "心願達成，好好享受此刻的滿足。",
-    "reversedMeaning": "自滿，或發現物質無法填補內心。",
-    "image": null
+    "reversedMeaning": "自滿，或發現物質無法填補內心。"
   },
   {
     "id": "ten-of-cups",
@@ -962,8 +917,7 @@
       "疏離"
     ],
     "uprightMeaning": "情感圓滿、家庭和樂，幸福就在身邊。",
-    "reversedMeaning": "家庭不和，或理想與現實存在落差。",
-    "image": null
+    "reversedMeaning": "家庭不和，或理想與現實存在落差。"
   },
   {
     "id": "page-of-cups",
@@ -983,8 +937,7 @@
       "失望"
     ],
     "uprightMeaning": "情感萌芽、來自直覺的訊息或浪漫邀約。",
-    "reversedMeaning": "情緒不成熟、逃避感受。",
-    "image": null
+    "reversedMeaning": "情緒不成熟、逃避感受。"
   },
   {
     "id": "knight-of-cups",
@@ -1004,8 +957,7 @@
       "承諾不可靠"
     ],
     "uprightMeaning": "浪漫的追求者，帶著邀請或提議而來。",
-    "reversedMeaning": "不切實際、情緒善變，承諾不可靠。",
-    "image": null
+    "reversedMeaning": "不切實際、情緒善變，承諾不可靠。"
   },
   {
     "id": "queen-of-cups",
@@ -1025,8 +977,7 @@
       "過度敏感"
     ],
     "uprightMeaning": "溫柔而富同理心，直覺非常敏銳。",
-    "reversedMeaning": "情緒依賴、界線模糊，容易被他人情緒淹沒。",
-    "image": null
+    "reversedMeaning": "情緒依賴、界線模糊，容易被他人情緒淹沒。"
   },
   {
     "id": "king-of-cups",
@@ -1046,8 +997,7 @@
       "冷淡"
     ],
     "uprightMeaning": "情緒成熟穩定，能包容他人。",
-    "reversedMeaning": "情緒操控，或長期壓抑感受。",
-    "image": null
+    "reversedMeaning": "情緒操控，或長期壓抑感受。"
   },
   {
     "id": "ace-of-swords",
@@ -1067,8 +1017,7 @@
       "言語傷人"
     ],
     "uprightMeaning": "思緒清晰、看見真相，做出果斷的突破。",
-    "reversedMeaning": "思緒混亂、判斷錯誤，或言語造成傷害。",
-    "image": null
+    "reversedMeaning": "思緒混亂、判斷錯誤，或言語造成傷害。"
   },
   {
     "id": "two-of-swords",
@@ -1088,8 +1037,7 @@
       "猶豫"
     ],
     "uprightMeaning": "陷入兩難僵局，刻意不去看清楚。",
-    "reversedMeaning": "資訊過載，或終於願意面對選擇。",
-    "image": null
+    "reversedMeaning": "資訊過載，或終於願意面對選擇。"
   },
   {
     "id": "three-of-swords",
@@ -1109,8 +1057,7 @@
       "復原"
     ],
     "uprightMeaning": "心碎與悲傷，痛苦的真相被揭露。",
-    "reversedMeaning": "開始療傷，釋放累積的痛苦。",
-    "image": null
+    "reversedMeaning": "開始療傷，釋放累積的痛苦。"
   },
   {
     "id": "four-of-swords",
@@ -1130,8 +1077,7 @@
       "倦怠"
     ],
     "uprightMeaning": "需要休息與復原，讓心靜下來沉澱。",
-    "reversedMeaning": "焦躁不安，或是該重新出發了。",
-    "image": null
+    "reversedMeaning": "焦躁不安，或是該重新出發了。"
   },
   {
     "id": "five-of-swords",
@@ -1151,8 +1097,7 @@
       "後悔"
     ],
     "uprightMeaning": "爭執中贏了面子卻輸了裡子。",
-    "reversedMeaning": "願意和解，放下勝負之心。",
-    "image": null
+    "reversedMeaning": "願意和解，放下勝負之心。"
   },
   {
     "id": "six-of-swords",
@@ -1172,8 +1117,7 @@
       "反覆"
     ],
     "uprightMeaning": "離開困境，正在走向更平靜的地方。",
-    "reversedMeaning": "無法離開，或心中的包袱還沒解開。",
-    "image": null
+    "reversedMeaning": "無法離開，或心中的包袱還沒解開。"
   },
   {
     "id": "seven-of-swords",
@@ -1193,8 +1137,7 @@
       "坦白"
     ],
     "uprightMeaning": "運用策略獨自行動，也要留意隱瞞與欺騙。",
-    "reversedMeaning": "真相浮現、良心不安，計畫被識破。",
-    "image": null
+    "reversedMeaning": "真相浮現、良心不安，計畫被識破。"
   },
   {
     "id": "eight-of-swords",
@@ -1214,8 +1157,7 @@
       "釋放"
     ],
     "uprightMeaning": "感覺被困住，但束縛多半來自自己的想法。",
-    "reversedMeaning": "看見出口，開始掙脫束縛。",
-    "image": null
+    "reversedMeaning": "看見出口，開始掙脫束縛。"
   },
   {
     "id": "nine-of-swords",
@@ -1235,8 +1177,7 @@
       "希望"
     ],
     "uprightMeaning": "焦慮與過度擔憂讓你難以入眠。",
-    "reversedMeaning": "恐懼逐漸減輕，願意尋求幫助。",
-    "image": null
+    "reversedMeaning": "恐懼逐漸減輕，願意尋求幫助。"
   },
   {
     "id": "ten-of-swords",
@@ -1256,8 +1197,7 @@
       "拒絕放手"
     ],
     "uprightMeaning": "觸及谷底，最壞的已經過去。",
-    "reversedMeaning": "慢慢復原，或仍拒絕放手。",
-    "image": null
+    "reversedMeaning": "慢慢復原，或仍拒絕放手。"
   },
   {
     "id": "page-of-swords",
@@ -1277,8 +1217,7 @@
       "輕率"
     ],
     "uprightMeaning": "敏銳觀察、渴望知道真相。",
-    "reversedMeaning": "八卦是非、言語尖銳。",
-    "image": null
+    "reversedMeaning": "八卦是非、言語尖銳。"
   },
   {
     "id": "knight-of-swords",
@@ -1298,8 +1237,7 @@
       "傷人"
     ],
     "uprightMeaning": "果斷直接、全速向目標衝刺。",
-    "reversedMeaning": "魯莽行事、言語傷人。",
-    "image": null
+    "reversedMeaning": "魯莽行事、言語傷人。"
   },
   {
     "id": "queen-of-swords",
@@ -1319,8 +1257,7 @@
       "刻薄"
     ],
     "uprightMeaning": "頭腦清晰、獨立，敢於直言。",
-    "reversedMeaning": "冷漠苛刻，用理性築起高牆。",
-    "image": null
+    "reversedMeaning": "冷漠苛刻，用理性築起高牆。"
   },
   {
     "id": "king-of-swords",
@@ -1340,8 +1277,7 @@
       "濫權"
     ],
     "uprightMeaning": "理性權威，能做出公正判斷。",
-    "reversedMeaning": "操弄他人、冷酷無情。",
-    "image": null
+    "reversedMeaning": "操弄他人、冷酷無情。"
   },
   {
     "id": "ace-of-pentacles",
@@ -1361,8 +1297,7 @@
       "財務不穩"
     ],
     "uprightMeaning": "新的財務或工作機會出現，一個扎實的開始。",
-    "reversedMeaning": "錯失機會，或規劃不夠周全。",
-    "image": null
+    "reversedMeaning": "錯失機會，或規劃不夠周全。"
   },
   {
     "id": "two-of-pentacles",
@@ -1382,8 +1317,7 @@
       "混亂"
     ],
     "uprightMeaning": "靈活平衡多件事，彈性應變。",
-    "reversedMeaning": "分身乏術、收支失衡。",
-    "image": null
+    "reversedMeaning": "分身乏術、收支失衡。"
   },
   {
     "id": "three-of-pentacles",
@@ -1403,8 +1337,7 @@
       "缺乏認可"
     ],
     "uprightMeaning": "團隊合作順利，你的技藝被看見。",
-    "reversedMeaning": "合作不順、品質不佳。",
-    "image": null
+    "reversedMeaning": "合作不順、品質不佳。"
   },
   {
     "id": "four-of-pentacles",
@@ -1424,8 +1357,7 @@
       "執著"
     ],
     "uprightMeaning": "守住既有成果，追求安全與掌控。",
-    "reversedMeaning": "過度吝嗇或揮霍，緊抓不放。",
-    "image": null
+    "reversedMeaning": "過度吝嗇或揮霍，緊抓不放。"
   },
   {
     "id": "five-of-pentacles",
@@ -1445,8 +1377,7 @@
       "復原"
     ],
     "uprightMeaning": "面臨匱乏與困難，感覺被排除在外。",
-    "reversedMeaning": "走出困境，願意接受援助。",
-    "image": null
+    "reversedMeaning": "走出困境，願意接受援助。"
   },
   {
     "id": "six-of-pentacles",
@@ -1466,8 +1397,7 @@
       "自私"
     ],
     "uprightMeaning": "慷慨的給予與接受，資源流動公平。",
-    "reversedMeaning": "關係不對等，或援助附帶條件。",
-    "image": null
+    "reversedMeaning": "關係不對等，或援助附帶條件。"
   },
   {
     "id": "seven-of-pentacles",
@@ -1487,8 +1417,7 @@
       "焦慮"
     ],
     "uprightMeaning": "耐心等待收成，評估自己的投入。",
-    "reversedMeaning": "缺乏耐心，或投入與回報不成正比。",
-    "image": null
+    "reversedMeaning": "缺乏耐心，或投入與回報不成正比。"
   },
   {
     "id": "eight-of-pentacles",
@@ -1508,8 +1437,7 @@
       "倦怠"
     ],
     "uprightMeaning": "專注鑽研，一步步精進技能。",
-    "reversedMeaning": "敷衍了事，或陷入完美主義。",
-    "image": null
+    "reversedMeaning": "敷衍了事，或陷入完美主義。"
   },
   {
     "id": "nine-of-pentacles",
@@ -1529,8 +1457,7 @@
       "炫耀"
     ],
     "uprightMeaning": "自給自足，享受努力的成果。",
-    "reversedMeaning": "過度工作，或在經濟上依賴他人。",
-    "image": null
+    "reversedMeaning": "過度工作，或在經濟上依賴他人。"
   },
   {
     "id": "ten-of-pentacles",
@@ -1550,8 +1477,7 @@
       "失落"
     ],
     "uprightMeaning": "家族與長久的穩定，財富的傳承。",
-    "reversedMeaning": "家產糾紛，或根基不穩。",
-    "image": null
+    "reversedMeaning": "家產糾紛，或根基不穩。"
   },
   {
     "id": "page-of-pentacles",
@@ -1571,8 +1497,7 @@
       "缺乏進展"
     ],
     "uprightMeaning": "踏實學習，新計畫正在起步。",
-    "reversedMeaning": "拖延、缺乏專注。",
-    "image": null
+    "reversedMeaning": "拖延、缺乏專注。"
   },
   {
     "id": "knight-of-pentacles",
@@ -1592,8 +1517,7 @@
       "無聊"
     ],
     "uprightMeaning": "勤勉可靠，穩紮穩打地前進。",
-    "reversedMeaning": "停滯、固執，或感到無聊。",
-    "image": null
+    "reversedMeaning": "停滯、固執，或感到無聊。"
   },
   {
     "id": "queen-of-pentacles",
@@ -1613,8 +1537,7 @@
       "佔有"
     ],
     "uprightMeaning": "務實而溫暖，懂得照顧自己與他人。",
-    "reversedMeaning": "忽略自己，工作與家庭失衡。",
-    "image": null
+    "reversedMeaning": "忽略自己，工作與家庭失衡。"
   },
   {
     "id": "king-of-pentacles",
@@ -1634,7 +1557,6 @@
       "物質主義"
     ],
     "uprightMeaning": "事業有成、富足穩健。",
-    "reversedMeaning": "貪婪、固執，過度重視物質。",
-    "image": null
+    "reversedMeaning": "貪婪、固執，過度重視物質。"
   }
 ]

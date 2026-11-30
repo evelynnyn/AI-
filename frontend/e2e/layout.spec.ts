@@ -42,9 +42,13 @@ test("US-16 AC4: with reduced motion the stars stop twinkling", async ({
   expect(await twinkle()).toBe("none");
 });
 
-test("US-17 AC3: a 320px phone shows all nine Lenormand cards without sideways scrolling", async ({
+test("US-17 AC3 / US-18 AC4: a 320px phone shows all nine Lenormand cards without sideways scrolling, with no card images downloaded", async ({
   page,
 }) => {
+  const images: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "image") images.push(r.url());
+  });
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/reading/lenormand-nine");
   await page.getByLabel("你想問什麼？").fill("接下來三個月的方向？");
@@ -59,6 +63,7 @@ test("US-17 AC3: a 320px phone shows all nine Lenormand cards without sideways s
     expect(box.right).toBeLessThanOrEqual(320);
   }
   expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+  expect(images.filter((url) => !url.includes("/readers/"))).toEqual([]);
 });
 
 test("US-17 AC1 / AC4: on a phone the three cards are at least 90px wide with names inside the card", async ({

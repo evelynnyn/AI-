@@ -16,7 +16,6 @@ interface FlipCardProps {
   /** Not clickable when omitted. */
   onFlip?: () => void;
   className?: string;
-  sizes?: string;
 }
 
 /** A face-down card that turns over with a 3D rotateY when tapped (US-05). */
@@ -27,7 +26,6 @@ export function FlipCard({
   flipped,
   onFlip,
   className,
-  sizes,
 }: FlipCardProps) {
   const clickable = !!onFlip && !flipped;
   return (
@@ -66,7 +64,6 @@ export function FlipCard({
             face={face}
             reversed={reversed}
             className="h-full w-full"
-            sizes={sizes}
           />
         </div>
       </motion.div>
