@@ -64,6 +64,12 @@ class Reader(BaseModel):
     systemPrompt: str
 
 
+class Helpline(BaseModel):
+    name: str
+    number: str
+    note: str
+
+
 def _load(name: str) -> object:
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
@@ -101,3 +107,9 @@ def spreads() -> dict[SpreadId, Spread]:
 def readers() -> dict[ReaderId, Reader]:
     items = TypeAdapter(list[Reader]).validate_python(_load("readers.json"))
     return {r.id: r for r in items}
+
+
+@cache
+def helplines() -> tuple[Helpline, ...]:
+    """Taiwan helplines for the crisis message (SEC-01); the frontend shows the same file."""
+    return tuple(TypeAdapter(list[Helpline]).validate_python(_load("helplines.json")))

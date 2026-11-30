@@ -1,22 +1,11 @@
 """Self-harm detection and Taiwan helplines (SEC-01)."""
 
 import re
-from dataclasses import dataclass
 
+from app.catalog import helplines
 
-@dataclass(frozen=True)
-class Helpline:
-    name: str
-    number: str
-    note: str
-
-
-HELPLINES = (
-    Helpline("安心專線", "1925", "24 小時"),
-    Helpline("生命線", "1995", "24 小時"),
-    Helpline("張老師專線", "1980", ""),
-    Helpline("緊急求助", "119／110", "有立即危險時"),
-)
+# One list for the AI rules and the screen: backend/app/catalog/helplines.json.
+HELPLINES = helplines()
 
 # Common self-harm phrasings (Traditional / Simplified Chinese and English).
 # Prefer showing helplines too often over missing someone who needs them.
