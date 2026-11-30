@@ -352,10 +352,7 @@ export function findCard(deckId: DeckId, cardId: string): BaseCard | undefined {
   return getDeck(deckId).cards.find((c) => c.id === cardId);
 }
 
-export function cardName(cardId: string): string {
-  return (
-    findCard("tarot", cardId)?.nameZh ??
-    findCard("lenormand", cardId)?.nameZh ??
-    cardId
-  );
+/** Chinese card name; some ids (tower, moon, sun…) exist in both decks, so the deck is needed. */
+export function cardName(deckId: DeckId, cardId: string): string {
+  return findCard(deckId, cardId)?.nameZh ?? cardId;
 }

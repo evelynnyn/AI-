@@ -17,11 +17,10 @@ const reader = findReader("fool");
 
 describe("FollowUpChat", () => {
   it("US-10 AC1 / US-09 AC1: suggested questions can be tapped to ask", async () => {
-    const suggest = vi.fn<typeof fetchSuggestions>(async () => [
-      "我該主動一點嗎？",
-      "這張怎麼看？",
-      "多久會變？",
-    ]);
+    const suggest = vi.fn<typeof fetchSuggestions>(async () => ({
+      suggestions: ["我該主動一點嗎？", "這張怎麼看？", "多久會變？"],
+      generated: true,
+    }));
     const stream = vi.fn<typeof streamFromApi>(async (_p, _b, onText) => {
       onText("先別急。");
       return "先別急。";
@@ -102,5 +101,32 @@ describe("FollowUpChat", () => {
     expect(screen.queryByLabelText("輸入追問")).toBeNull();
     expect(screen.queryByRole("button", { name: "不會出現" })).toBeNull();
     expect(screen.getByText("回答4")).toBeInTheDocument();
+  });
+
+  it("US-10 AC5: generic fallback questions are shown but not saved", async () => {
+    const suggest = vi.fn<typeof fetchSuggestions>(async () => ({
+      suggestions: [
+        "這張牌想提醒我什麼？",
+        "我可以怎麼做？",
+        "接下來要注意什麼？",
+      ],
+      generated: false,
+    }));
+    const onSuggestions = vi.fn();
+
+    render(
+      <FollowUpChat
+        reader={reader}
+        reading={READING}
+        aiReading="主要解讀"
+        suggest={suggest}
+        onSuggestions={onSuggestions}
+      />,
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "我可以怎麼做？" }),
+    ).toBeInTheDocument();
+    expect(onSuggestions).not.toHaveBeenCalled();
   });
 });

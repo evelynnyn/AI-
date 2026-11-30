@@ -65,4 +65,35 @@ describe("HistoryList", () => {
       screen.getByRole("button", { name: /這個月的工作運勢如何？/ }),
     ).toBeInTheDocument();
   });
+
+  it("US-13 AC7: readings with an unknown spread are skipped and the empty state shows", async () => {
+    const store = fakeStore();
+    vi.mocked(store.list).mockResolvedValue([
+      { ...READING, spread: "old-spread" as SavedReading["spread"] },
+    ]);
+    render(<HistoryList store={store} />);
+
+    expect(
+      await screen.findByText("還沒有占卜紀錄，先來抽第一次牌吧！"),
+    ).toBeInTheDocument();
+  });
+
+  it("US-14 AC6: a Lenormand reading lists the Lenormand card name", async () => {
+    const store = fakeStore();
+    vi.mocked(store.list).mockResolvedValue([
+      {
+        ...READING,
+        spread: "lenormand-three",
+        cards: [
+          { position: "start", card_id: "tower", reversed: false },
+          { position: "core", card_id: "moon", reversed: false },
+          { position: "outcome", card_id: "sun", reversed: false },
+        ],
+      },
+    ]);
+    render(<HistoryList store={store} />);
+
+    expect(await screen.findByText("塔")).toBeInTheDocument();
+    expect(screen.queryByText("高塔")).toBeNull();
+  });
 });

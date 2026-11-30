@@ -160,6 +160,29 @@ def test_us09_ac1_follow_up_carries_reading_and_history(provider: RecordingProvi
     assert messages[-1]["content"].startswith("那我該先做什麼？")
 
 
+def test_us09_ac5_long_readings_and_answers_can_still_be_followed_up(
+    provider: RecordingProvider,
+) -> None:
+    long_reading = "牌" * 9_000
+    body = {
+        **follow_up_body(),
+        "ai_reading": long_reading,
+        "history": [{"question": "然後呢？", "answer": "說" * 4_500}],
+    }
+
+    assert lines(post("follow-up", body).text)[-1] == {"done": True}
+    assert post("follow-up/suggestions", {**THREE, "ai_reading": long_reading}).status_code == 200
+
+
+def test_us09_ac5_reading_longer_than_what_can_be_saved_returns_422(
+    provider: RecordingProvider,
+) -> None:
+    response = post("follow-up", {**follow_up_body(), "ai_reading": "牌" * 10_001})
+
+    assert response.status_code == 422
+    assert provider.calls == []
+
+
 def test_us09_ac2_sixth_follow_up_returns_400(provider: RecordingProvider) -> None:
     allowed = post("follow-up", follow_up_body(history=4))
     blocked = post("follow-up", follow_up_body(history=5))

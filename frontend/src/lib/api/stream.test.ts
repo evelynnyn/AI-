@@ -70,6 +70,41 @@ describe("streamFromApi", () => {
     ).rejects.toThrow("與解讀師的連線中斷了，請再試一次。");
   });
 
+  it("US-12 AC5: a dropped connection shows the friendly message, not the browser error", async () => {
+    let sent = false;
+    const body = new ReadableStream({
+      pull(controller) {
+        if (sent) return controller.error(new TypeError("network error"));
+        sent = true;
+        controller.enqueue(new TextEncoder().encode('{"t":"第一張"}\n'));
+      },
+    });
+    const fetchImpl = vi.fn(async () => new Response(body, { status: 200 }));
+    const pieces: string[] = [];
+
+    await expect(
+      streamFromApi("/api/v1/ai/reading", BODY, (t) => pieces.push(t), {
+        fetchImpl,
+      }),
+    ).rejects.toThrow("與解讀師的連線中斷了，請再試一次。");
+    expect(pieces).toEqual(["第一張"]);
+  });
+
+  it("US-12 AC5: a garbled line shows the friendly message", async () => {
+    const fetchImpl = vi.fn(
+      async () => new Response('{"t":"好"}\n{not json\n', { status: 200 }),
+    );
+
+    const error = await streamFromApi("/api/v1/ai/reading", BODY, () => {}, {
+      fetchImpl,
+    }).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(StreamError);
+    expect((error as StreamError).message).toBe(
+      "與解讀師的連線中斷了，請再試一次。",
+    );
+  });
+
   it("SEC-01 AC4: a crisis line raises a StreamError marked as crisis", async () => {
     const fetchImpl = ndjson([
       { error: "謝謝你願意說出心裡的感受。", crisis: true },
@@ -110,6 +145,6 @@ describe("fetchSuggestions", () => {
 
     expect(
       await fetchSuggestions({ ...BODY, ai_reading: "解讀" }, fetchImpl),
-    ).toEqual(["一", "二", "三"]);
+    ).toEqual({ suggestions: ["一", "二", "三"], generated: true });
   });
 });

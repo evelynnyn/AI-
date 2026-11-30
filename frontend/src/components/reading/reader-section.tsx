@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { AiReadingRequest } from "@/lib/api/stream";
 import type {
@@ -38,9 +38,29 @@ export function ReaderSection({
 }: ReaderSectionProps) {
   const [aiReading, setAiReading] = useState(initialAiReading ?? undefined);
 
-  const save = (patch: ReadingUpdate) => {
+  // The AI reading can finish before the record is created, and the callbacks below
+  // keep the props of the render they were made in, so read the latest from refs and
+  // hold writes until the record exists (US-14 AC5).
+  const target = useRef({ recordId, store });
+  const unsaved = useRef<ReadingUpdate>({});
+
+  const flush = () => {
+    const { recordId: id, store: s } = target.current;
+    if (!id || !s || Object.keys(unsaved.current).length === 0) return;
+    const patch = unsaved.current;
+    unsaved.current = {};
     // Saving is best effort; the reading on screen stays either way.
-    if (recordId && store) store.update(recordId, patch).catch(() => {});
+    s.update(id, patch).catch(() => {});
+  };
+
+  useEffect(() => {
+    target.current = { recordId, store };
+    flush();
+  }, [recordId, store]);
+
+  const save = (patch: ReadingUpdate) => {
+    unsaved.current = { ...unsaved.current, ...patch };
+    flush();
   };
 
   return (

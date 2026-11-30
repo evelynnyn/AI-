@@ -64,7 +64,9 @@ export function HistoryList({ store }: { store: ReadingStore | null }) {
       <p className="text-muted-foreground mt-16 text-center text-sm">讀取中…</p>
     );
   }
-  if (readings.length === 0) {
+  // Readings from an older build with an unknown spread are skipped (US-13 AC7).
+  const shown = readings.filter((r) => isSpreadId(r.spread));
+  if (shown.length === 0) {
     return (
       <div className="mt-16 flex flex-col items-center gap-6 text-center">
         <p className="text-muted-foreground">
@@ -77,20 +79,16 @@ export function HistoryList({ store }: { store: ReadingStore | null }) {
 
   return (
     <ul className="mt-8 flex flex-col gap-3">
-      {readings
-        .filter((r) => isSpreadId(r.spread))
-        .map((reading) => (
-          <HistoryItem
-            key={reading.id}
-            reading={reading}
-            store={store}
-            open={openId === reading.id}
-            onToggle={() =>
-              setOpenId(openId === reading.id ? null : reading.id)
-            }
-            onDelete={() => remove(reading.id)}
-          />
-        ))}
+      {shown.map((reading) => (
+        <HistoryItem
+          key={reading.id}
+          reading={reading}
+          store={store}
+          open={openId === reading.id}
+          onToggle={() => setOpenId(openId === reading.id ? null : reading.id)}
+          onDelete={() => remove(reading.id)}
+        />
+      ))}
     </ul>
   );
 }
@@ -144,7 +142,7 @@ function HistoryItem({
               key={c.position}
               className="bg-abyss/60 text-cream rounded-full px-2.5 py-0.5 text-xs"
             >
-              {cardName(c.card_id)}
+              {cardName(spread.deckId, c.card_id)}
               {c.reversed && (
                 <span className="text-champagne font-bold">・逆</span>
               )}

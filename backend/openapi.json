@@ -492,7 +492,7 @@
           },
           "ai_reading": {
             "type": "string",
-            "maxLength": 4000,
+            "maxLength": 10000,
             "minLength": 1,
             "title": "Ai Reading"
           },
@@ -530,7 +530,7 @@
           },
           "answer": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 5000,
             "minLength": 1,
             "title": "Answer"
           }
@@ -849,7 +849,7 @@
           },
           "ai_reading": {
             "type": "string",
-            "maxLength": 4000,
+            "maxLength": 10000,
             "minLength": 1,
             "title": "Ai Reading"
           }

@@ -20,6 +20,7 @@ export class StreamError extends Error {
 export const THINKING_PAUSE_MS = 1500;
 
 const DEFAULT_ERROR = "解讀師暫時沒有回應，請稍後再試一次。";
+const CUT_OFF = "與解讀師的連線中斷了，請再試一次。";
 
 type FetchImpl = (input: Request) => Promise<Response>;
 
@@ -85,28 +86,40 @@ export async function streamFromApi(
     if (data.done) finished = true;
   };
 
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    lines.forEach(handleLine);
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      lines.forEach(handleLine);
+    }
+    handleLine(buffer);
+  } catch (e) {
+    // A dropped connection or a garbled line shows the friendly message (US-12 AC5).
+    if (e instanceof StreamError) throw e;
+    throw new StreamError(CUT_OFF);
   }
-  handleLine(buffer);
 
-  if (!finished) throw new StreamError("與解讀師的連線中斷了，請再試一次。");
+  if (!finished) throw new StreamError(CUT_OFF);
   return full;
 }
 
-/** Three suggested follow-ups; generic ones when the AI fails (US-10). */
+/**
+ * Three suggested follow-ups (US-10). `generated` is false when the AI failed and the
+ * server sent generic questions; those are shown but not saved (US-10 AC5).
+ */
 export async function fetchSuggestions(
   body: SuggestionsRequest,
   fetchImpl?: FetchImpl,
-): Promise<string[]> {
+): Promise<{ suggestions: string[]; generated: boolean }> {
   const { data } = await aiClient().POST("/api/v1/ai/follow-up/suggestions", {
     body,
     fetch: fetchImpl,
   });
-  return data?.suggestions ?? [];
+  return {
+    suggestions: data?.suggestions ?? [],
+    generated: data?.generated ?? false,
+  };
 }

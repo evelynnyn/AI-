@@ -77,9 +77,13 @@ export function FollowUpChat({
     const timer = setTimeout(async () => {
       suggestionsRequested.current = true;
       try {
-        const list = await suggest({ ...reading, ai_reading: aiReading });
+        const { suggestions: list, generated } = await suggest({
+          ...reading,
+          ai_reading: aiReading,
+        });
         setSuggestions(list);
-        if (list.length) onSuggestions?.(list);
+        // Generic fallbacks are not saved, so reopening the reading asks the AI again.
+        if (generated && list.length) onSuggestions?.(list);
       } catch {
         setSuggestions([]); // optional help; typing a question still works
       }

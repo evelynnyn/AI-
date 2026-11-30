@@ -224,6 +224,20 @@ def test_us14_ac3_more_than_five_follow_ups_or_three_suggestions_returns_422(
     assert repo.rows[0].follow_ups == []
 
 
+@pytest.mark.parametrize("field", ["follow_ups", "suggestions"])
+def test_us14_ac7_null_list_returns_422_and_keeps_the_reading(
+    repo: InMemoryReadingsRepository, field: str
+) -> None:
+    sign_in_as("alice")
+    client = TestClient(app)
+    reading_id = client.post("/api/v1/readings", json=DAILY).json()["id"]
+
+    response = client.patch(f"/api/v1/readings/{reading_id}", json={field: None})
+
+    assert response.status_code == 422
+    assert getattr(repo.rows[0], field) == []
+
+
 # US-29 登入
 
 

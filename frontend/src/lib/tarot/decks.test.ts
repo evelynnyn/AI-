@@ -87,8 +87,15 @@ describe("Lenormand deck", () => {
   });
 
   it("US-13 AC1: card ids map to Traditional Chinese names", () => {
-    expect(cardName("world")).toBe("世界");
-    expect(cardName("five-of-cups")).toBe("聖杯五");
-    expect(cardName("rider")).toBe("騎士");
+    expect(cardName("tarot", "world")).toBe("世界");
+    expect(cardName("tarot", "five-of-cups")).toBe("聖杯五");
+    expect(cardName("lenormand", "rider")).toBe("騎士");
+  });
+
+  it("US-14 AC6: ids shared by both decks use the reading's own deck", () => {
+    expect(cardName("lenormand", "tower")).toBe("塔");
+    expect(cardName("tarot", "tower")).toBe("高塔");
+    expect(cardName("lenormand", "moon")).toBe("月亮");
+    expect(cardName("lenormand", "sun")).toBe("太陽");
   });
 });

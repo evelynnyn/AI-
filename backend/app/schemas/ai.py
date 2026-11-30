@@ -4,7 +4,7 @@ card names, keywords and prompts are looked up on the server."""
 from pydantic import BaseModel, Field
 
 from app.catalog import ReaderId, SpreadId
-from app.schemas.readings import Question
+from app.schemas.readings import MAX_ANSWER, MAX_INTERPRETATION, Question
 
 
 class AiCard(BaseModel):
@@ -14,7 +14,7 @@ class AiCard(BaseModel):
 
 class FollowUpTurn(BaseModel):
     question: Question
-    answer: str = Field(min_length=1, max_length=2000)
+    answer: str = Field(min_length=1, max_length=MAX_ANSWER)
 
 
 class AiReadingRequest(BaseModel):
@@ -25,7 +25,7 @@ class AiReadingRequest(BaseModel):
 
 
 class SuggestionsRequest(AiReadingRequest):
-    ai_reading: str = Field(min_length=1, max_length=4000)
+    ai_reading: str = Field(min_length=1, max_length=MAX_INTERPRETATION)
 
 
 class FollowUpRequest(SuggestionsRequest):

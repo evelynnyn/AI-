@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PillButton, PillLink } from "@/components/common/pill-button";
 import { useReadingStore } from "@/hooks/use-reading-store";
+import { useSaveReading } from "@/hooks/use-save-reading";
 import type { DrawnCard } from "@/lib/api/client";
 import type { AiReadingRequest } from "@/lib/api/stream";
 import { findCard, getDeck } from "@/lib/tarot/decks";
@@ -39,8 +40,12 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
   const [phase, setPhase] = useState<Phase>("question");
   const [question, setQuestion] = useState("");
   const [readerId, setReaderId] = useState<ReaderId>(DEFAULT_READER_ID);
-  const [recordId, setRecordId] = useState<string | null>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
+  const {
+    save: saveReading,
+    reset: resetSave,
+    recordId,
+    saveFailed,
+  } = useSaveReading(store);
   const [createdAt, setCreatedAt] = useState(() => new Date().toISOString());
   const [shuffled, setShuffled] = useState<PileCard[]>([]);
   /** Index in the shuffled pile for each spread position, in order. */
@@ -84,17 +89,13 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
     setPlaced((p) => p.map((v, i) => v || i === slot));
 
   const save = (cards: DrawnCard[]) => {
-    if (!store) return;
     setCreatedAt(new Date().toISOString());
-    store
-      .create({
-        question: question.trim(),
-        spread: spreadId,
-        reader: readerId,
-        cards,
-      })
-      .then((saved) => setRecordId(saved.id))
-      .catch(() => setSaveFailed(true));
+    saveReading({
+      question: question.trim(),
+      spread: spreadId,
+      reader: readerId,
+      cards,
+    });
   };
 
   const handlePick = (index: number, from: FanOrigin) => {
@@ -173,8 +174,7 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
     setFlipped(Array(need).fill(false));
     setFlights([]);
     setShowResult(false);
-    setRecordId(null);
-    setSaveFailed(false);
+    resetSave();
     scrollTop();
   };
 
