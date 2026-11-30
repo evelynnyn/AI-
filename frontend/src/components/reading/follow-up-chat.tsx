@@ -12,17 +12,16 @@ import {
   type AiReadingRequest,
 } from "@/lib/api/stream";
 import type { FollowUpTurn } from "@/lib/history/types";
+import { MAX_FOLLOW_UPS, QUESTION_MAX } from "@/lib/limits";
 import type { Reader } from "@/lib/tarot/readers";
 import { stripMarkdown } from "@/lib/tarot/safety";
 import { cn } from "@/lib/utils";
 
 import { AiNotice } from "./ai-notice";
 import { CrisisNotice } from "./crisis-notice";
-import { QUESTION_MAX } from "./question-step";
 import { ReaderAvatar } from "./reader-avatar";
 
 /** Follow-ups per reading (US-09); the server checks it too. */
-export const MAX_FOLLOW_UPS = 5;
 
 interface FollowUpChatProps {
   reader: Reader;

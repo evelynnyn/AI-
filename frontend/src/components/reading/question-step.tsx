@@ -7,13 +7,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { PillButton } from "@/components/common/pill-button";
+import { QUESTION_MAX } from "@/lib/limits";
 import type { ReaderId } from "@/lib/tarot/readers";
 import type { Spread } from "@/lib/tarot/spreads";
 import { cn } from "@/lib/utils";
 
 import { ReaderPicker } from "./reader-picker";
-
-export const QUESTION_MAX = 200;
 
 export const questionSchema = z.object({
   question: z
