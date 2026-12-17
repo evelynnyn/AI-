@@ -270,6 +270,39 @@ def test_us12_ac2_empty_reply_sends_friendly_error() -> None:
     app.dependency_overrides.clear()
 
 
+def test_us09_ac6_runaway_reading_is_cut_at_what_can_be_saved() -> None:
+    use(RecordingProvider(chunks=["牌" * 6_000, "說" * 6_000, "不會送出"]))
+
+    events = lines(post("reading", THREE).text)
+
+    text = "".join(str(e["t"]) for e in events if "t" in e)
+    assert len(text) == 10_000
+    assert events[-1] == {"done": True}
+    app.dependency_overrides.clear()
+
+
+def test_us09_ac6_runaway_follow_up_answer_is_cut_at_5000_characters() -> None:
+    use(RecordingProvider(chunks=["好" * 7_000]))
+
+    events = lines(post("follow-up", follow_up_body()).text)
+
+    assert sum(len(str(e["t"])) for e in events if "t" in e) == 5_000
+    assert events[-1] == {"done": True}
+    app.dependency_overrides.clear()
+
+
+def test_us12_ac6_provider_is_reused_across_requests(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.config import get_settings
+    from app.routers.ai import get_llm_provider
+
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    get_settings.cache_clear()
+    try:
+        assert get_llm_provider() is get_llm_provider()
+    finally:
+        get_settings.cache_clear()
+
+
 def test_us12_ac3_missing_ai_settings_returns_503(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.config import get_settings
 

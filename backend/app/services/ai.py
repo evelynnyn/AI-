@@ -19,7 +19,7 @@ from app.schemas.ai import (
     Suggestions,
     SuggestionsRequest,
 )
-from app.schemas.readings import MAX_FOLLOW_UPS
+from app.schemas.readings import MAX_ANSWER, MAX_FOLLOW_UPS, MAX_INTERPRETATION
 from app.services import ai_prompts
 from app.services.ai_prompts import ReadingContext, ReadingItem
 from app.services.safety import mentions_self_harm
@@ -76,19 +76,30 @@ def _line(data: dict[str, object]) -> bytes:
 
 
 async def stream_reply(
-    provider: LLMProvider, system: str, messages: list[ChatMessage], user_texts: list[str]
+    provider: LLMProvider,
+    system: str,
+    messages: list[ChatMessage],
+    user_texts: list[str],
+    max_chars: int,
 ) -> AsyncIterator[bytes]:
+    """Stream the reply as NDJSON. Stops at `max_chars`, the most that can be saved
+    and sent back with follow-ups, so a runaway reply cannot break the reading."""
     # SEC-01: stop before reading the cards when the user shows signs of self-harm.
     if any(mentions_self_harm(text) for text in user_texts):
         yield _line({"error": CRISIS_MESSAGE, "crisis": True})
         return
 
-    produced = False
+    produced = 0
     try:
         async for text in provider.stream_text(system, messages):
-            if text:
-                produced = True
-                yield _line({"t": text})
+            if not text:
+                continue
+            room = max_chars - produced
+            produced += len(text[:room])
+            yield _line({"t": text[:room]})
+            if len(text) >= room:
+                logger.warning("%s reply cut at %d characters", provider.name, max_chars)
+                break
         if not produced:
             raise LLMError("empty", f"{provider.name} returned no text")
         yield _line({"done": True})
@@ -108,6 +119,7 @@ def reading_stream(provider: LLMProvider, data: AiReadingRequest) -> AsyncIterat
         ai_prompts.build_system_prompt(reader),
         [{"role": "user", "content": ai_prompts.build_reading_context(ctx)}],
         [data.question],
+        max_chars=MAX_INTERPRETATION,
     )
 
 
@@ -122,6 +134,7 @@ def follow_up_stream(provider: LLMProvider, data: FollowUpRequest) -> AsyncItera
         ai_prompts.build_follow_up_system_prompt(reader),
         ai_prompts.build_follow_up_messages(ctx, data.ai_reading, history, data.follow_up),
         [data.question, *(t.question for t in data.history), data.follow_up],
+        max_chars=MAX_ANSWER,
     )
 
 

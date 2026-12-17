@@ -16,9 +16,17 @@ router = APIRouter(prefix="/api/v1/ai", tags=["ai"])
 NDJSON = "application/x-ndjson; charset=utf-8"
 
 
+# One provider (and its HTTP connection pool) per settings, reused across requests.
+_providers: dict[str, LLMProvider] = {}
+
+
 def get_llm_provider() -> LLMProvider:
+    settings = get_settings()
+    key = settings.model_dump_json()
     try:
-        return get_provider(get_settings())
+        if key not in _providers:
+            _providers[key] = get_provider(settings)
+        return _providers[key]
     except LLMError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=ai.friendly_message(exc)
