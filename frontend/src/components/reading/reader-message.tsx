@@ -105,6 +105,7 @@ export function ReaderMessage({
           <AiError
             error={ai.error}
             crisis={ai.crisis}
+            retryable={ai.retryable}
             onRetry={start}
             className="mt-3"
           />

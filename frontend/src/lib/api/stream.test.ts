@@ -147,4 +147,48 @@ describe("fetchSuggestions", () => {
       await fetchSuggestions({ ...BODY, ai_reading: "解讀" }, fetchImpl),
     ).toEqual({ suggestions: ["一", "二", "三"], generated: true });
   });
+
+  describe("daily limits", () => {
+    const limited = (status: number, detail: string) =>
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ detail }), {
+            status,
+            headers: { "Content-Type": "application/json" },
+          }),
+      );
+
+    it("US-21 AC2: the visitor's limit (429) shows the server's message and is not retryable", async () => {
+      const error = await streamFromApi("/api/v1/ai/reading", BODY, () => {}, {
+        fetchImpl: limited(429, "今天的解讀次數用完了，明天再來吧。"),
+      })
+        .then(() => {
+          throw new Error("expected the request to fail");
+        })
+        .catch((e: unknown) => e as StreamError);
+
+      expect(error.message).toBe("今天的解讀次數用完了，明天再來吧。");
+      expect(error.retryable).toBe(false);
+    });
+
+    it("US-22 AC2: the site limit (503) is not retryable; other errors still are", async () => {
+      const site = await streamFromApi("/api/v1/ai/reading", BODY, () => {}, {
+        fetchImpl: limited(503, "解讀師今天休息了，明天再來吧。"),
+      })
+        .then(() => {
+          throw new Error("expected the request to fail");
+        })
+        .catch((e: unknown) => e as StreamError);
+      const bad = await streamFromApi("/api/v1/ai/reading", BODY, () => {}, {
+        fetchImpl: limited(400, "此牌陣需要 3 張牌"),
+      })
+        .then(() => {
+          throw new Error("expected the request to fail");
+        })
+        .catch((e: unknown) => e as StreamError);
+
+      expect(site.retryable).toBe(false);
+      expect(bad.retryable).toBe(true);
+    });
+  });
 });

@@ -63,6 +63,9 @@ jobs:
       # Fake AI replies: no API key and no cost in CI.
       LLM_PROVIDER: mock
       MOCK_LLM_DELAY: "0"
+      # Every E2E reading comes from the same IP; lift the daily limits (US-21, US-22) for the run.
+      AI_DAILY_LIMIT_PER_VISITOR: "100000"
+      AI_DAILY_LIMIT_SITE: "100000"
     steps:
       - uses: actions/checkout@v4
 

@@ -17,6 +17,8 @@ interface AiStreamState {
   error: string;
   /** Self-harm signs: show helplines and no retry (SEC-01 AC4). */
   crisis: boolean;
+  /** False when trying again cannot help, e.g. today's limit is used up (US-21, US-22). */
+  retryable: boolean;
 }
 
 const FALLBACK_ERROR = "解讀師暫時沒有回應，請稍後再試一次。";
@@ -35,6 +37,7 @@ export function useAiStream(
     text: initial.text ?? "",
     error: "",
     crisis: false,
+    retryable: true,
   });
 
   /** Streams the reply; resolves to the full text, or null when it failed. */
@@ -42,7 +45,13 @@ export function useAiStream(
     path: Parameters<typeof streamFromApi>[0],
     body: Parameters<typeof streamFromApi>[1],
   ): Promise<string | null> => {
-    setState({ status: "loading", text: "", error: "", crisis: false });
+    setState({
+      status: "loading",
+      text: "",
+      error: "",
+      crisis: false,
+      retryable: true,
+    });
     try {
       const full = await stream(
         path,
@@ -63,13 +72,20 @@ export function useAiStream(
         status: "error",
         error: e instanceof Error ? e.message : FALLBACK_ERROR,
         crisis: e instanceof StreamError && e.crisis,
+        retryable: !(e instanceof StreamError) || e.retryable,
       }));
       return null;
     }
   };
 
   const reset = () =>
-    setState({ status: "idle", text: "", error: "", crisis: false });
+    setState({
+      status: "idle",
+      text: "",
+      error: "",
+      crisis: false,
+      retryable: true,
+    });
 
   const busy = state.status === "loading" || state.status === "streaming";
 

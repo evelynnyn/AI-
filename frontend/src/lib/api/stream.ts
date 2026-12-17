@@ -1,3 +1,5 @@
+import { createClient } from "@/lib/supabase/client";
+
 import { createApiClient } from "./client";
 import type { components } from "./types";
 
@@ -5,11 +7,15 @@ export type AiReadingRequest = components["schemas"]["AiReadingRequest"];
 export type FollowUpRequest = components["schemas"]["FollowUpRequest"];
 export type SuggestionsRequest = components["schemas"]["SuggestionsRequest"];
 
-/** The stream failed; `crisis` means show helplines and no retry (SEC-01). */
+/**
+ * The stream failed. `crisis` means show helplines and no retry (SEC-01);
+ * `retryable` is false when trying again cannot help, e.g. today's limit is used up (US-21, US-22).
+ */
 export class StreamError extends Error {
   constructor(
     message: string,
     public crisis = false,
+    public retryable = true,
   ) {
     super(message);
     this.name = "StreamError";
@@ -24,8 +30,19 @@ const CUT_OFF = "與解讀師的連線中斷了，請再試一次。";
 
 type FetchImpl = (input: Request) => Promise<Response>;
 
-/** AI endpoints are open to guests, so no token is attached. */
-const aiClient = () => createApiClient(async () => undefined);
+/**
+ * AI endpoints are open to guests. A signed-in user's token is attached so the daily
+ * limit counts their account rather than the shared network (US-21 AC4).
+ */
+const aiClient = () =>
+  createApiClient(async () => {
+    try {
+      const { data } = await createClient().auth.getSession();
+      return data.session?.access_token;
+    } catch {
+      return undefined; // no Supabase settings (tests) or no session: a guest
+    }
+  });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -61,7 +78,13 @@ export async function streamFromApi(
   const { response, error } = result;
   if (!response.ok || !response.body) {
     const detail = (error as { detail?: unknown } | undefined)?.detail;
-    throw new StreamError(typeof detail === "string" ? detail : DEFAULT_ERROR);
+    // 429: this visitor's daily limit; 503: the site limit or AI settings. Retrying won't help.
+    const retryable = response.status !== 429 && response.status !== 503;
+    throw new StreamError(
+      typeof detail === "string" ? detail : DEFAULT_ERROR,
+      false,
+      retryable,
+    );
   }
 
   const reader = response.body.getReader();

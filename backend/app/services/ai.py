@@ -162,9 +162,18 @@ def fallback_suggestions(has_reversed: bool) -> list[str]:
     ]
 
 
-async def suggest_follow_ups(provider: LLMProvider, data: SuggestionsRequest) -> Suggestions:
+def mentions_crisis(texts: list[str]) -> bool:
+    """SEC-01: these requests get the helplines and are never blocked by a usage limit."""
+    return any(mentions_self_harm(text) for text in texts)
+
+
+async def suggest_follow_ups(
+    provider: LLMProvider, data: SuggestionsRequest, use_ai: bool = True
+) -> Suggestions:
     ctx = build_context(data)
     fallback = fallback_suggestions(any(it.orientation == "reversed" for it in ctx.items))
+    if not use_ai:  # US-22 AC3: the site limit is reached, so no AI call
+        return Suggestions(suggestions=fallback, generated=False)
     try:
         text = "".join(
             [

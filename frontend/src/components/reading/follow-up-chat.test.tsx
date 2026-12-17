@@ -2,7 +2,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { fetchSuggestions, streamFromApi } from "@/lib/api/stream";
+import {
+  StreamError,
+  type fetchSuggestions,
+  type streamFromApi,
+} from "@/lib/api/stream";
 import { findReader } from "@/lib/tarot/readers";
 
 import { FollowUpChat } from "./follow-up-chat";
@@ -128,5 +132,34 @@ describe("FollowUpChat", () => {
       await screen.findByRole("button", { name: "我可以怎麼做？" }),
     ).toBeInTheDocument();
     expect(onSuggestions).not.toHaveBeenCalled();
+  });
+
+  it("US-22 AC2: a follow-up at the site limit can be cancelled but not retried, and does not count", async () => {
+    const stream = vi.fn<typeof streamFromApi>(async () => {
+      throw new StreamError("解讀師今天休息了，明天再來吧。", false, false);
+    });
+    const onTurnsChange = vi.fn();
+    render(
+      <FollowUpChat
+        reader={reader}
+        reading={READING}
+        aiReading="主要解讀"
+        initialSuggestions={["我該主動一點嗎？"]}
+        stream={stream}
+        onTurnsChange={onTurnsChange}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "我該主動一點嗎？" }),
+    );
+
+    expect(
+      await screen.findByText("解讀師今天休息了，明天再來吧。"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "再試一次" })).toBeNull();
+    expect(screen.getByRole("button", { name: "取消" })).toBeInTheDocument();
+    expect(screen.getByText("還可以追問 5 次")).toBeInTheDocument();
+    expect(onTurnsChange).not.toHaveBeenCalled();
   });
 });

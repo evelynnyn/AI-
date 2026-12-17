@@ -157,6 +157,7 @@ export function FollowUpChat({
               <AiError
                 error={ai.error}
                 crisis={ai.crisis}
+                retryable={ai.retryable}
                 onRetry={() => ask(pending)}
                 onCancel={cancel}
               />

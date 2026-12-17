@@ -39,7 +39,7 @@ These skip themselves when Supabase is not running; a skip here means step 2 did
 ## 4. Backend with the mock AI, then E2E
 
 ```bash
-cd backend && LLM_PROVIDER=mock MOCK_LLM_DELAY=0 uvicorn app.main:app --port 8000   # leave running
+cd backend && LLM_PROVIDER=mock MOCK_LLM_DELAY=0 AI_DAILY_LIMIT_PER_VISITOR=100000 AI_DAILY_LIMIT_SITE=100000 uvicorn app.main:app --port 8000   # leave running
 cd frontend && E2E_SUPABASE=1 npx playwright test
 ```
 

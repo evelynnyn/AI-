@@ -136,4 +136,24 @@ describe("ReaderMessage", () => {
 
     expect(await screen.findByText("補上的解讀")).toBeInTheDocument();
   });
+
+  it("US-21 AC2 / US-22 AC2: when today's limit is used up there is no 再試一次", async () => {
+    const stream = vi.fn<Stream>(async () => {
+      throw new StreamError("今天的解讀次數用完了，明天再來吧。", false, false);
+    });
+
+    render(
+      <ReaderMessage
+        reader={reader}
+        request={REQUEST}
+        autoStart
+        stream={stream}
+      />,
+    );
+
+    expect(
+      await screen.findByText("今天的解讀次數用完了，明天再來吧。"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "再試一次" })).toBeNull();
+  });
 });

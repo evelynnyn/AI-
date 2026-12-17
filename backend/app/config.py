@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     mock_llm_fail: str = ""
     mock_llm_delay: float = 0.012
 
+    # Daily AI limits, reset at midnight Taiwan time (US-21, US-22).
+    ai_daily_limit_per_visitor: int = 10
+    ai_daily_limit_site: int = 500
+    # Set true behind a hosting proxy (Render, Fly) so guests are told apart by X-Forwarded-For.
+    trust_proxy_headers: bool = False
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

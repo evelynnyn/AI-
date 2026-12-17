@@ -34,6 +34,12 @@ or `mock` for fake replies with no key and no cost. Keys stay on the server; see
 Card, spread and reader data live in `backend/app/catalog/`; `frontend/src/data/catalog/` holds display copies
 (copy the JSON over after editing it, `catalog.test.ts` checks they match). Card faces are drawn in code (`components/card/card-face.tsx`); there are no card images.
 
+Daily limits (US-21, US-22): each visitor gets 10 readings a day (signed-in users by account, guests by IP) and the
+whole site has a daily cap on AI calls (`AI_DAILY_LIMIT_PER_VISITOR`, `AI_DAILY_LIMIT_SITE`). Past a limit the AI
+returns 429/503 with a friendly message while card meanings still show. Counts are kept in the backend process and
+start over at midnight Taiwan time or on restart. Behind a hosting proxy set `TRUST_PROXY_HEADERS=true`. Everyone on
+one network (a classroom) shares a guest count, so sign in for demos or raise the per-visitor limit.
+
 ## Cloud Supabase
 
 Create a project at supabase.com (region: Asia-Pacific), then:
@@ -52,7 +58,7 @@ Google sign-in: enable the Google provider under Authentication > Providers and 
 - Backend: `ruff check . && ruff format --check . && mypy app && pytest`
 - Frontend: `npm run lint && npm run typecheck && npm test && npx playwright test`
 - After API changes: `npm run gen:api` in `frontend/`
-- Full E2E locally (needs Docker): `npx supabase start -x studio,edge-runtime`, run the backend with `LLM_PROVIDER=mock`,
+- Full E2E locally (needs Docker): `npx supabase start -x studio,edge-runtime`, run the backend with `LLM_PROVIDER=mock AI_DAILY_LIMIT_PER_VISITOR=100000`,
   then `E2E_SUPABASE=1 npx playwright test` in `frontend/`.
   Local test users stay in the local database; `npx supabase db reset` clears them.
 

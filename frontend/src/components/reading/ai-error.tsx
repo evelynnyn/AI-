@@ -10,12 +10,15 @@ import { CrisisNotice } from "./crisis-notice";
 export function AiError({
   error,
   crisis,
+  retryable = true,
   onRetry,
   onCancel,
   className,
 }: {
   error: string;
   crisis: boolean;
+  /** False when today's limit is used up: no 再試一次 (US-21, US-22). */
+  retryable?: boolean;
   onRetry: () => void;
   onCancel?: () => void;
   className?: string;
@@ -37,18 +40,25 @@ export function AiError({
       )}
     >
       <p className="text-cream text-sm">{error}</p>
-      <div
-        className={cn("flex justify-center gap-2", onCancel ? "mt-2" : "mt-3")}
-      >
-        <PillButton variant="ghost" className={small} onClick={onRetry}>
-          再試一次
-        </PillButton>
-        {onCancel && (
-          <PillButton variant="ghost" className={small} onClick={onCancel}>
-            取消
-          </PillButton>
-        )}
-      </div>
+      {(retryable || onCancel) && (
+        <div
+          className={cn(
+            "flex justify-center gap-2",
+            onCancel ? "mt-2" : "mt-3",
+          )}
+        >
+          {retryable && (
+            <PillButton variant="ghost" className={small} onClick={onRetry}>
+              再試一次
+            </PillButton>
+          )}
+          {onCancel && (
+            <PillButton variant="ghost" className={small} onClick={onCancel}>
+              取消
+            </PillButton>
+          )}
+        </div>
+      )}
     </div>
   );
 }
