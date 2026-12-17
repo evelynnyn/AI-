@@ -22,6 +22,7 @@ function read(): SavedReading[] {
   }
 }
 
+/** Throws when the browser cannot store it (full, disabled, private mode), so callers can say so. */
 function write(list: SavedReading[]) {
   try {
     localStorage.setItem(
@@ -29,7 +30,7 @@ function write(list: SavedReading[]) {
       JSON.stringify(list.slice(0, MAX_RECORDS)),
     );
   } catch {
-    // Storage full or disabled: the reading itself still works.
+    throw new Error("這台裝置的瀏覽器無法保存紀錄");
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { localStore, STORAGE_KEY } from "./local-store";
 
@@ -58,6 +58,22 @@ describe("localStore (guests)", () => {
   it("US-13 AC10: broken stored data reads as no readings", async () => {
     localStorage.setItem(STORAGE_KEY, "{not json");
 
+    expect(await localStore.list()).toEqual([]);
+  });
+
+  it("US-13 AC14: when the browser cannot store it, saving fails instead of pretending", async () => {
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+    try {
+      await expect(localStore.create(DAILY)).rejects.toThrow(
+        "這台裝置的瀏覽器無法保存紀錄",
+      );
+    } finally {
+      setItem.mockRestore();
+    }
     expect(await localStore.list()).toEqual([]);
   });
 });

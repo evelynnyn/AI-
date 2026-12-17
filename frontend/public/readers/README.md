@@ -1,9 +1,10 @@
 # 解讀師頭像
 
-把頭像圖片放在這裡，檔名需與 `src/lib/tarot/readers.ts` 的 `avatar` 欄位一致：
+目前沒有頭像圖片，網站顯示金色線條的佔位圖，不會請求任何圖檔。
 
-- `high-priestess.png`（女祭司）
-- `magician.png`（魔術師）
-- `fool.png`（愚者）
+要換上頭像時：
 
-建議使用正方形圖片（例如 512×512）。找不到圖片時，網站會自動顯示金色線條的佔位圖。
+1. 把圖片放在這裡（建議正方形，例如 512×512），例如 `fool.png`。
+2. 把 `src/lib/tarot/readers.ts` 裡該解讀師的 `avatar` 從 `null` 改成 `"/readers/fool.png"`。
+
+圖片載入失敗時，仍會自動改回佔位圖。

@@ -33,7 +33,7 @@ export const SPREADS = Object.fromEntries(
 ) as Record<SpreadId, Spread>;
 
 export function isSpreadId(id: string): id is SpreadId {
-  return id in SPREADS;
+  return Object.prototype.hasOwnProperty.call(SPREADS, id);
 }
 
 export function positionLabel(spread: SpreadId, positionId: string): string {

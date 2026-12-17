@@ -12,13 +12,20 @@ export function useSaveReading(store: ReadingStore | null) {
   const [recordId, setRecordId] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const waiting = useRef<ReadingCreate | null>(null);
+  /** Bumped by reset(); results of saves started before it are ignored (US-13 AC13). */
+  const generation = useRef(0);
 
   const create = (target: ReadingStore, data: ReadingCreate) => {
     waiting.current = null;
+    const started = generation.current;
     target
       .create(data)
-      .then((saved) => setRecordId(saved.id))
-      .catch(() => setSaveFailed(true));
+      .then((saved) => {
+        if (started === generation.current) setRecordId(saved.id);
+      })
+      .catch(() => {
+        if (started === generation.current) setSaveFailed(true);
+      });
   };
 
   useEffect(() => {
@@ -32,6 +39,7 @@ export function useSaveReading(store: ReadingStore | null) {
 
   /** Start over for a new reading. */
   const reset = () => {
+    generation.current += 1;
     waiting.current = null;
     setRecordId(null);
     setSaveFailed(false);

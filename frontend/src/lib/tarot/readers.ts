@@ -11,8 +11,8 @@ export interface Reader {
   name: string;
   nameEn: string;
   intro: string;
-  /** Under public/readers/; a gold line placeholder is shown when missing. */
-  avatar: string;
+  /** Image under public/readers/ (e.g. "/readers/fool.png"); null shows the gold placeholder. */
+  avatar: string | null;
   placeholderGlyph: string;
   tone: string;
 }
@@ -23,7 +23,7 @@ export const READERS: Reader[] = [
     name: "女祭司",
     nameEn: "The High Priestess",
     intro: "在月光下傾聽你的心，溫柔陪你看見內在的答案。",
-    avatar: "/readers/high-priestess.png",
+    avatar: null,
     placeholderGlyph: "☽",
     tone: "溫柔・療癒・重視直覺",
   },
@@ -32,7 +32,7 @@ export const READERS: Reader[] = [
     name: "魔術師",
     nameEn: "The Magician",
     intro: "直白犀利、重點先講，把牌義變成你今天就能做的行動。",
-    avatar: "/readers/magician.png",
+    avatar: null,
     placeholderGlyph: "∞",
     tone: "直白・犀利・重視行動",
   },
@@ -41,7 +41,7 @@ export const READERS: Reader[] = [
     name: "愚者",
     nameEn: "The Fool",
     intro: "輕鬆幽默的冒險家，陪你用好奇心看待每一種可能。",
-    avatar: "/readers/fool.png",
+    avatar: null,
     placeholderGlyph: "✦",
     tone: "輕鬆・幽默・樂觀",
   },

@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Reader } from "@/lib/tarot/readers";
 import { cn } from "@/lib/utils";
 
-/** Reader avatar from public/readers/; a gold line placeholder when the image is missing (US-07 AC4). */
+/** Reader avatar from public/readers/; the gold placeholder when there is none or it fails to load (US-07 AC5). */
 export function ReaderAvatar({
   reader,
   className = "size-14",
@@ -22,7 +22,7 @@ export function ReaderAvatar({
         className,
       )}
     >
-      {failed ? (
+      {failed || !reader.avatar ? (
         <Placeholder glyph={reader.placeholderGlyph} />
       ) : (
         // A plain img, so a 404 can switch to the placeholder.

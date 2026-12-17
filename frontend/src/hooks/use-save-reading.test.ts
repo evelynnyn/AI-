@@ -49,4 +49,19 @@ describe("useSaveReading", () => {
     await waitFor(() => expect(result.current.saveFailed).toBe(true));
     expect(result.current.recordId).toBeNull();
   });
+
+  it("US-13 AC13: a save still running when 再占一次 is pressed is not linked to the new reading", async () => {
+    let finish: (v: { id: string }) => void = () => {};
+    const create = vi.fn(
+      () => new Promise<{ id: string }>((resolve) => (finish = resolve)),
+    ) as unknown as ReadingStore["create"];
+    const { result } = renderHook(() => useSaveReading(fakeStore(create)));
+
+    act(() => result.current.save(DATA));
+    act(() => result.current.reset());
+    await act(async () => finish({ id: "old" }));
+
+    expect(result.current.recordId).toBeNull();
+    expect(result.current.saveFailed).toBe(false);
+  });
 });

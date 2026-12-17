@@ -1,8 +1,19 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ReadingStore, SavedReading } from "@/lib/history/types";
+
+vi.mock("@/lib/api/stream", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/stream")>()),
+  streamFromApi: vi.fn(
+    async (_p: string, _b: unknown, onText: (t: string) => void) => {
+      onText("補上的解讀");
+      return "補上的解讀";
+    },
+  ),
+  fetchSuggestions: vi.fn(async () => ({ suggestions: [], generated: false })),
+}));
 
 import { HistoryList } from "./history-list";
 
@@ -95,5 +106,52 @@ describe("HistoryList", () => {
 
     expect(await screen.findByText("塔")).toBeInTheDocument();
     expect(screen.queryByText("高塔")).toBeNull();
+  });
+
+  it("US-30 AC7: a failed delete keeps the list and says the delete failed", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const store = fakeStore();
+    vi.mocked(store.remove).mockRejectedValue(new Error("連線中斷"));
+    render(<HistoryList store={store} />);
+
+    await openReading();
+    await userEvent.click(screen.getByRole("button", { name: "刪除這筆紀錄" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "刪除失敗：連線中斷",
+    );
+    expect(
+      screen.getByRole("button", { name: /這個月的工作運勢如何？/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("US-14 AC8: a reading made in history is still there after closing and reopening", async () => {
+    const store = fakeStore();
+    vi.mocked(store.update).mockResolvedValue();
+    render(<HistoryList store={store} />);
+
+    await openReading();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "請愚者為我解讀" }),
+    );
+    expect(await screen.findByText("補上的解讀")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(store.update).toHaveBeenCalledWith(READING.id, {
+        interpretation: "補上的解讀",
+      }),
+    );
+
+    const toggle = screen.getByRole("button", {
+      name: /這個月的工作運勢如何？/,
+    });
+    await userEvent.click(toggle);
+    // Wait until the closed item is really gone, so reopening starts fresh.
+    await waitFor(() => expect(screen.queryByText("補上的解讀")).toBeNull(), {
+      timeout: 3000,
+    });
+    await userEvent.click(toggle);
+
+    expect(await screen.findByText("補上的解讀")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "請愚者為我解讀" })).toBeNull();
   });
 });

@@ -7,7 +7,11 @@ import { PillLink } from "@/components/common/pill-button";
 import { ReaderSection } from "@/components/reading/reader-section";
 import { ReadingResult } from "@/components/reading/reading-result";
 import { subscribeLocal } from "@/lib/history/local-store";
-import type { ReadingStore, SavedReading } from "@/lib/history/types";
+import type {
+  ReadingStore,
+  ReadingUpdate,
+  SavedReading,
+} from "@/lib/history/types";
 import { cardName } from "@/lib/tarot/decks";
 import { toAiRequest } from "@/lib/tarot/reading";
 import { findReader } from "@/lib/tarot/readers";
@@ -23,6 +27,8 @@ const dateFormat = new Intl.DateTimeFormat("zh-TW", {
 export function HistoryList({ store }: { store: ReadingStore | null }) {
   const [readings, setReadings] = useState<SavedReading[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** A failed delete keeps the list on screen and says so above it (US-30 AC7). */
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -45,13 +51,32 @@ export function HistoryList({ store }: { store: ReadingStore | null }) {
 
   const remove = async (id: string) => {
     if (!store || !window.confirm("確認要刪除這筆占卜紀錄嗎？")) return;
+    setDeleteError(null);
     try {
       await store.remove(id);
       setReadings((list) => list?.filter((r) => r.id !== id) ?? null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "刪除失敗，請稍後再試一次");
+      setDeleteError(
+        e instanceof Error ? e.message : "刪除失敗，請稍後再試一次",
+      );
     }
   };
+
+  /** Keep the list's copy current, so closing and reopening shows what was saved. */
+  const merge = (id: string, patch: ReadingUpdate) =>
+    setReadings(
+      (list) =>
+        list?.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                ...Object.fromEntries(
+                  Object.entries(patch).filter(([, v]) => v != null),
+                ),
+              }
+            : r,
+        ) ?? null,
+    );
 
   if (error) {
     return (
@@ -79,18 +104,31 @@ export function HistoryList({ store }: { store: ReadingStore | null }) {
   }
 
   return (
-    <ul className="mt-8 flex flex-col gap-3">
-      {shown.map((reading) => (
-        <HistoryItem
-          key={reading.id}
-          reading={reading}
-          store={store}
-          open={openId === reading.id}
-          onToggle={() => setOpenId(openId === reading.id ? null : reading.id)}
-          onDelete={() => remove(reading.id)}
-        />
-      ))}
-    </ul>
+    <>
+      {deleteError && (
+        <p
+          role="alert"
+          className="border-destructive/50 text-destructive mt-8 rounded-xl border px-4 py-2 text-center text-sm"
+        >
+          刪除失敗：{deleteError}
+        </p>
+      )}
+      <ul className="mt-8 flex flex-col gap-3">
+        {shown.map((reading) => (
+          <HistoryItem
+            key={reading.id}
+            reading={reading}
+            store={store}
+            open={openId === reading.id}
+            onToggle={() =>
+              setOpenId(openId === reading.id ? null : reading.id)
+            }
+            onDelete={() => remove(reading.id)}
+            onSaved={(patch) => merge(reading.id, patch)}
+          />
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -100,12 +138,14 @@ function HistoryItem({
   open,
   onToggle,
   onDelete,
+  onSaved,
 }: {
   reading: SavedReading;
   store: ReadingStore | null;
   open: boolean;
   onToggle: () => void;
   onDelete: () => void;
+  onSaved: (patch: ReadingUpdate) => void;
 }) {
   const spread = SPREADS[reading.spread];
   const reader = findReader(reading.reader);
@@ -175,6 +215,7 @@ function HistoryItem({
                     initialAiReading={reading.interpretation}
                     initialFollowUps={reading.follow_ups}
                     initialSuggestions={reading.suggestions}
+                    onSaved={onSaved}
                   />
                 }
               />

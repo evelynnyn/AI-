@@ -23,6 +23,8 @@ interface ReaderSectionProps {
   initialFollowUps?: FollowUpTurn[];
   initialSuggestions?: string[];
   autoStart?: boolean;
+  /** Called after a write is saved, so the history list can keep its copy current (US-14 AC8). */
+  onSaved?: (patch: ReadingUpdate) => void;
 }
 
 /** The AI reader: main reading, then follow-ups. Used by the flow and the history page. */
@@ -35,28 +37,31 @@ export function ReaderSection({
   initialFollowUps,
   initialSuggestions,
   autoStart = false,
+  onSaved,
 }: ReaderSectionProps) {
   const [aiReading, setAiReading] = useState(initialAiReading ?? undefined);
 
   // The AI reading can finish before the record is created, and the callbacks below
   // keep the props of the render they were made in, so read the latest from refs and
   // hold writes until the record exists (US-14 AC5).
-  const target = useRef({ recordId, store });
+  const target = useRef({ recordId, store, onSaved });
   const unsaved = useRef<ReadingUpdate>({});
 
   const flush = () => {
-    const { recordId: id, store: s } = target.current;
+    const { recordId: id, store: s, onSaved: saved } = target.current;
     if (!id || !s || Object.keys(unsaved.current).length === 0) return;
     const patch = unsaved.current;
     unsaved.current = {};
     // Saving is best effort; the reading on screen stays either way.
-    s.update(id, patch).catch(() => {});
+    s.update(id, patch)
+      .then(() => saved?.(patch))
+      .catch(() => {});
   };
 
   useEffect(() => {
-    target.current = { recordId, store };
+    target.current = { recordId, store, onSaved };
     flush();
-  }, [recordId, store]);
+  }, [recordId, store, onSaved]);
 
   const save = (patch: ReadingUpdate) => {
     unsaved.current = { ...unsaved.current, ...patch };

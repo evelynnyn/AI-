@@ -10,10 +10,18 @@ async function sidewaysOverflow(page: Page) {
   );
 }
 
-test("US-01 AC3: an unknown spread in the URL shows 404", async ({ page }) => {
-  const response = await page.goto("/reading/no-such-spread");
-
-  expect(response?.status()).toBe(404);
+test("US-01 AC3: an unknown spread in the URL shows a 404 page in Chinese with a way home", async ({
+  page,
+}) => {
+  for (const path of ["/reading/no-such-spread", "/reading/constructor"]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", { name: "找不到這個頁面" }),
+    ).toBeVisible();
+  }
+  await page.getByRole("link", { name: "回到首頁" }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("US-01 AC4: the home page fits a 320px phone without sideways scrolling", async ({
