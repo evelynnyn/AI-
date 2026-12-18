@@ -1,33 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Cormorant_Garamond,
-  Noto_Sans_TC,
-  Noto_Serif_TC,
-} from "next/font/google";
 
 import { CardBackSprite } from "@/components/card/card-back-sprite";
 import { StarField } from "@/components/common/star-field";
 import { UsageTracker } from "@/components/common/usage-tracker";
 import { SiteHeader } from "@/components/site-header";
 
+// Fonts are installed from npm (Fontsource) and served by the site itself, so building
+// never depends on reaching Google Fonts. Headings: Cormorant Garamond for Latin, Noto Serif TC
+// for Chinese; body: Noto Sans TC. The family names are set in globals.css.
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/700.css";
+import "@fontsource/noto-serif-tc/500.css";
+import "@fontsource/noto-serif-tc/700.css";
+import "@fontsource/noto-sans-tc/400.css";
+import "@fontsource/noto-sans-tc/500.css";
 import "./globals.css";
-
-// Headings: Cormorant Garamond for Latin, Noto Serif TC for Chinese; body: Noto Sans TC.
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-const notoSerifTC = Noto_Serif_TC({
-  variable: "--font-noto-serif-tc",
-  weight: ["500", "700"],
-  preload: false, // Chinese font files are large
-});
-const notoSansTC = Noto_Sans_TC({
-  variable: "--font-noto-sans-tc",
-  weight: ["400", "500"],
-  preload: false,
-});
 
 export const metadata: Metadata = {
   title: "星語塔羅 · 線上塔羅占卜",
@@ -42,10 +30,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="zh-Hant-TW"
-      className={`${cormorant.variable} ${notoSerifTC.variable} ${notoSansTC.variable} h-full antialiased`}
-    >
+    <html lang="zh-Hant-TW" className="h-full antialiased">
       <body className="flex min-h-full flex-col font-sans">
         <CardBackSprite />
         <StarField />

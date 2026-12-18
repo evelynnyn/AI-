@@ -52,6 +52,10 @@
  * Note: wine-bright is a background only, never a text color (2.0–2.3 on dark backgrounds).
  */
 :root {
+  /* Font families from @fontsource (imported in layout.tsx). */
+  --font-cormorant: "Cormorant Garamond";
+  --font-noto-serif-tc: "Noto Serif TC";
+  --font-noto-sans-tc: "Noto Sans TC";
   --abyss: #1e0a10;
   --surface: #3a1220;
   --wine: #6b1e2e;
