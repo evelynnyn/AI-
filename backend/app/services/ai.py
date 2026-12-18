@@ -16,6 +16,7 @@ from app.llm import ChatMessage, LLMError, LLMErrorKind, LLMProvider
 from app.schemas.ai import (
     AiReadingRequest,
     FollowUpRequest,
+    PracticeRequest,
     Suggestions,
     SuggestionsRequest,
 )
@@ -116,7 +117,7 @@ def reading_stream(provider: LLMProvider, data: AiReadingRequest) -> AsyncIterat
     reader = readers()[data.reader]
     return stream_reply(
         provider,
-        ai_prompts.build_system_prompt(reader),
+        ai_prompts.build_system_prompt(reader, ctx.spread),
         [{"role": "user", "content": ai_prompts.build_reading_context(ctx)}],
         [data.question],
         max_chars=MAX_INTERPRETATION,
@@ -134,6 +135,20 @@ def follow_up_stream(provider: LLMProvider, data: FollowUpRequest) -> AsyncItera
         ai_prompts.build_follow_up_system_prompt(reader),
         ai_prompts.build_follow_up_messages(ctx, data.ai_reading, history, data.follow_up),
         [data.question, *(t.question for t in data.history), data.follow_up],
+        max_chars=MAX_ANSWER,
+    )
+
+
+def practice_stream(provider: LLMProvider, data: PracticeRequest) -> AsyncIterator[bytes]:
+    """Feedback on the learner's own reading (US-27). Self-harm signs in what they wrote
+    stop it before the AI is called, as for questions (US-27 AC4, SEC-01)."""
+    ctx = build_context(data)
+    reader = readers()[data.reader]
+    return stream_reply(
+        provider,
+        ai_prompts.build_practice_system_prompt(reader),
+        [{"role": "user", "content": ai_prompts.build_practice_message(ctx, data.user_reading)}],
+        [data.question, data.user_reading],
         max_chars=MAX_ANSWER,
     )
 

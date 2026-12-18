@@ -33,6 +33,27 @@ describe("useReadingRitual", () => {
     expect(result.current.pileSize).toBe(78);
   });
 
+  it("US-25 AC1: the daily card is drawn from the 22 major arcana only", () => {
+    const daily = SPREADS.daily;
+    const majors = new Set(
+      getDeck("tarot")
+        .cards.filter((c) => "arcana" in c && c.arcana === "major")
+        .map((c) => c.id),
+    );
+    for (let index = 0; index < 22; index++) {
+      const { result } = renderHook(() =>
+        useReadingRitual(daily, getDeck(daily.deckId)),
+      );
+      act(() => result.current.finishShuffle());
+      expect(result.current.pileSize).toBe(22);
+      let drawn: ReturnType<typeof result.current.pick> = null;
+      act(() => {
+        drawn = result.current.pick(index);
+      });
+      expect(majors.has(drawn!.complete![0].card_id)).toBe(true);
+    }
+  });
+
   it("US-04 AC2 / US-13 AC2: picking fills positions in order; the last pick returns every card", () => {
     const { result } = renderHook(() => useReadingRitual(spread, deck));
     act(() => result.current.finishShuffle());

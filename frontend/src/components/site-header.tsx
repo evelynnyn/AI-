@@ -4,9 +4,9 @@ import { signOut } from "@/app/(auth)/actions";
 import { createClient } from "@/lib/supabase/server";
 
 const pill =
-  "border-champagne-soft text-cream hover:border-champagne hover:text-champagne rounded-full border px-4 py-1.5 text-sm transition";
+  "border-champagne-soft text-cream hover:border-champagne hover:text-champagne rounded-full border px-3 py-1.5 text-sm transition sm:px-4";
 
-/** Header: site name home on the left; history and sign-in state on the right. */
+/** Header: site name home on the left; history, collection and sign-in state on the right. */
 export async function SiteHeader() {
   const supabase = await createClient();
   const {
@@ -25,6 +25,9 @@ export async function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link href="/readings" className={pill}>
             占卜紀錄
+          </Link>
+          <Link href="/collection" className={pill}>
+            收藏
           </Link>
           {user ? (
             <>

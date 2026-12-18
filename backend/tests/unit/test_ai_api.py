@@ -377,3 +377,48 @@ def test_sec04_ac3_normal_reply_calls_the_ai_exactly_once(provider: RecordingPro
 
     assert events[-1] == {"done": True}
     assert len(provider.calls) == 1
+
+
+# US-27 練習模式
+
+PRACTICE = {**THREE, "user_reading": "愚者代表我想重新開始，高塔逆位是我在逃避改變。"}
+
+
+def test_us27_ac2_practice_sends_the_learners_reading_for_feedback(
+    provider: RecordingProvider,
+) -> None:
+    response = post("practice", PRACTICE)
+
+    assert response.status_code == 200
+    assert lines(response.text)[-1] == {"done": True}
+    system, messages = provider.calls[0]
+    assert "【練習模式：給學習者回饋】" in system
+    assert "解得好的地方" in system and "遺漏" in system
+    content = messages[0]["content"]
+    assert "<我的解讀>\n愚者代表我想重新開始" in content
+    assert "高塔（The Tower），逆位" in content
+
+
+@pytest.mark.parametrize("user_reading", ["", "   \n  "])
+def test_us27_ac3_blank_practice_reading_returns_422_without_calling_the_ai(
+    provider: RecordingProvider, user_reading: str
+) -> None:
+    response = post("practice", {**THREE, "user_reading": user_reading})
+
+    assert response.status_code == 422
+    assert provider.calls == []
+
+
+def test_us27_ac3_practice_reading_over_500_characters_returns_422(
+    provider: RecordingProvider,
+) -> None:
+    assert post("practice", {**THREE, "user_reading": "字" * 501}).status_code == 422
+
+
+def test_us27_ac4_self_harm_in_the_practice_reading_shows_helplines_without_ai(
+    provider: RecordingProvider,
+) -> None:
+    response = post("practice", {**THREE, "user_reading": "這組牌讓我覺得活著好累，想死"})
+
+    assert lines(response.text) == [CRISIS]
+    assert provider.calls == []

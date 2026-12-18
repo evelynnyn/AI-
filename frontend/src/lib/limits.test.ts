@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { MAX_FOLLOW_UPS, QUESTION_MAX } from "./limits";
+import { MAX_FOLLOW_UPS, PRACTICE_MAX, QUESTION_MAX } from "./limits";
 
 // Regenerated with `npm run gen:api` whenever the backend schemas change.
 const schemas = JSON.parse(
@@ -32,6 +32,12 @@ describe("limits", () => {
   it("US-14 AC3: five follow-ups on screen is the most the API will save", () => {
     expect(limit("ReadingUpdate", "follow_ups", "maxItems")).toBe(
       MAX_FOLLOW_UPS,
+    );
+  });
+
+  it("US-27 AC3: the 500-character practice reading is the limit the API enforces", () => {
+    expect(limit("PracticeRequest", "user_reading", "maxLength")).toBe(
+      PRACTICE_MAX,
     );
   });
 });

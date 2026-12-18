@@ -7,6 +7,7 @@ import { PillButton, PillLink } from "@/components/common/pill-button";
 import { useReadingStore } from "@/hooks/use-reading-store";
 import { useReadingRitual } from "@/hooks/use-reading-ritual";
 import { useSaveReading } from "@/hooks/use-save-reading";
+import { trackReading } from "@/lib/analytics";
 import { findCard, getDeck } from "@/lib/tarot/decks";
 import {
   DEFAULT_READER_ID,
@@ -18,6 +19,7 @@ import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
 
 import { CardFan, type FanOrigin } from "./card-fan";
 import { FlyingCard, type Flight } from "./flying-card";
+import { PracticeStep } from "./practice-step";
 import { QuestionStep } from "./question-step";
 import { ReaderSection } from "./reader-section";
 import { ReadingResult } from "./reading-result";
@@ -46,9 +48,14 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
   const [readerId, setReaderId] = useState<ReaderId>(DEFAULT_READER_ID);
   const [createdAt, setCreatedAt] = useState(() => new Date().toISOString());
   const [flights, setFlights] = useState<Flight[]>([]);
+  /** Practice mode: the learner's own reading and feedback come before the result (US-27). */
+  const [practice, setPractice] = useState(false);
+  const [practiceDone, setPracticeDone] = useState(false);
+  const showResult = ritual.showResult && (!practice || practiceDone);
 
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const resultRef = useRef<HTMLDivElement>(null);
+  const practiceRef = useRef<HTMLDivElement>(null);
 
   const slotCards: (SlotCard | null)[] = spread.positions.map((_, slot) => {
     const d = drawn[slot];
@@ -64,7 +71,7 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
     if (!ritual.showResult) return;
     const t = setTimeout(
       () =>
-        resultRef.current?.scrollIntoView?.({
+        (practiceRef.current ?? resultRef.current)?.scrollIntoView?.({
           behavior: "smooth",
           block: "start",
         }),
@@ -95,6 +102,7 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
 
     if (complete) {
       setCreatedAt(new Date().toISOString());
+      void trackReading(spreadId); // usage numbers (US-24)
       saveReading({
         question: question.trim(),
         spread: spreadId,
@@ -113,6 +121,7 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
     ritual.restart();
     setQuestion("");
     setFlights([]);
+    setPracticeDone(false);
     resetSave();
     scrollTop();
   };
@@ -136,6 +145,8 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
             onChange={setQuestion}
             readerId={readerId}
             onReaderChange={setReaderId}
+            practice={practice}
+            onPracticeChange={setPractice}
             onSubmit={() => {
               ritual.startShuffle();
               scrollTop();
@@ -222,8 +233,18 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
         )}
       </AnimatePresence>
 
+      {ritual.showResult && practice && (
+        <div ref={practiceRef} className="scroll-mt-20">
+          <PracticeStep
+            reader={reader}
+            request={aiRequest}
+            onDone={() => setPracticeDone(true)}
+          />
+        </div>
+      )}
+
       <AnimatePresence>
-        {ritual.showResult && (
+        {showResult && (
           <motion.div
             ref={resultRef}
             key="result"
@@ -256,8 +277,16 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
                 />
               }
             />
+            {spreadId === "daily" && (
+              <p className="text-muted-foreground mt-8 text-center text-sm">
+                今天的牌已經抽好了。台灣時間午夜過後，可以再抽新的一張。
+              </p>
+            )}
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <PillButton onClick={restart}>再占一次</PillButton>
+              {/* The daily card cannot be redrawn the same day (US-25 AC2). */}
+              {spreadId !== "daily" && (
+                <PillButton onClick={restart}>再占一次</PillButton>
+              )}
               <PillLink href="/readings" variant="ghost">
                 查看紀錄
               </PillLink>

@@ -12,7 +12,10 @@ import {
 } from "@/lib/tarot/decks";
 import type { Spread } from "@/lib/tarot/spreads";
 
+import { buildShareCard } from "@/lib/share/share-card";
+
 import { AiPromptPanel } from "./ai-prompt-panel";
+import { ShareCardButton } from "./share-card-button";
 
 interface ReadingResultProps {
   spread: Spread;
@@ -140,6 +143,15 @@ export function ReadingResult({
       </ol>
 
       {extra}
+
+      {items.length > 0 && (
+        <ShareCardButton
+          filename={`star-tarot-${createdAt.slice(0, 10)}.png`}
+          makeModel={() =>
+            buildShareCard({ spread, deck, items, summary, createdAt })
+          }
+        />
+      )}
 
       <AiPromptPanel prompt={aiPrompt} />
     </article>

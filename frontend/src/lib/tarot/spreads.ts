@@ -24,6 +24,8 @@ export interface Spread {
   /** Example questions users can tap to fill in (US-02). */
   examples: string[];
   defaultQuestion: string;
+  /** Draw only from the 22 major arcana (the daily card, US-25 AC1). */
+  majorOnly?: boolean;
 }
 
 export const SPREAD_LIST = spreadList as Spread[];

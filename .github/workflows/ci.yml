@@ -82,11 +82,14 @@ jobs:
       - name: Export Supabase URL and anon key
         run: |
           eval "$(supabase status -o env)"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
           {
             echo "SUPABASE_URL=$API_URL"
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            # Throwaway local key; only the US-24 integration test uses it, to make a stats admin.
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5

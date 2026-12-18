@@ -10,7 +10,13 @@ from fastapi.security import HTTPAuthorizationCredentials
 from app.auth import bearer_scheme, get_current_user
 from app.config import get_settings
 from app.llm import LLMError, LLMProvider, get_provider
-from app.schemas.ai import AiReadingRequest, FollowUpRequest, Suggestions, SuggestionsRequest
+from app.schemas.ai import (
+    AiReadingRequest,
+    FollowUpRequest,
+    PracticeRequest,
+    Suggestions,
+    SuggestionsRequest,
+)
 from app.services import ai
 from app.services.usage import UsageLimiter, UsageLimitError, client_ip
 
@@ -106,6 +112,23 @@ def follow_up(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     texts = [data.question, *(t.question for t in data.history), data.follow_up]
     if not ai.mentions_crisis(texts):
+        try:
+            limiter.use_site()
+        except UsageLimitError as exc:
+            raise _limit_reached(exc) from exc
+    return _stream(body)
+
+
+@router.post("/practice", response_class=StreamingResponse)
+def practice(
+    data: PracticeRequest, provider: ProviderDep, limiter: LimiterDep
+) -> StreamingResponse:
+    """Practice mode: feedback on the learner's own reading (US-27)."""
+    try:
+        body = ai.practice_stream(provider, data)
+    except ai.InvalidAiRequestError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if not ai.mentions_crisis([data.question, data.user_reading]):
         try:
             limiter.use_site()
         except UsageLimitError as exc:

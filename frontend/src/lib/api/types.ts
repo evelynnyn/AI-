@@ -38,6 +38,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ai/practice": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Practice
+     * @description Practice mode: feedback on the learner's own reading (US-27).
+     */
+    post: operations["practice_api_v1_ai_practice_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ai/follow-up/suggestions": {
     parameters: {
       query?: never;
@@ -108,6 +128,40 @@ export interface paths {
     patch: operations["update_reading_api_v1_readings__reading_id__patch"];
     trace?: never;
   };
+  "/api/v1/usage-events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Record Usage Event */
+    post: operations["record_usage_event_api_v1_usage_events_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/usage-stats": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Usage Stats */
+    get: operations["usage_stats_api_v1_usage_stats_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -156,6 +210,16 @@ export interface components {
       question: string;
       /** Cards */
       cards: components["schemas"]["AiCard"][];
+    };
+    /** DailyVisitors */
+    DailyVisitors: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Visitors */
+      visitors: number;
     };
     /** DrawnCard */
     DrawnCard: {
@@ -218,6 +282,29 @@ export interface components {
       id: string;
       /** Email */
       email: string | null;
+    };
+    /**
+     * PracticeRequest
+     * @description Practice mode: the learner's own reading, for the reader to give feedback on (US-27).
+     */
+    PracticeRequest: {
+      /**
+       * Reader
+       * @default high-priestess
+       * @enum {string}
+       */
+      reader: "high-priestess" | "magician" | "fool";
+      /**
+       * Spread
+       * @enum {string}
+       */
+      spread: "daily" | "three" | "lenormand-three" | "lenormand-nine";
+      /** Question */
+      question: string;
+      /** Cards */
+      cards: components["schemas"]["AiCard"][];
+      /** User Reading */
+      user_reading: string;
     };
     /** Reading */
     Reading: {
@@ -287,6 +374,13 @@ export interface components {
       /** Follow Ups */
       follow_ups?: components["schemas"]["FollowUp"][] | null;
     };
+    /** SpreadUsage */
+    SpreadUsage: {
+      /** Spread */
+      spread: string;
+      /** Readings */
+      readings: number;
+    };
     /** Suggestions */
     Suggestions: {
       /** Suggestions */
@@ -313,6 +407,37 @@ export interface components {
       cards: components["schemas"]["AiCard"][];
       /** Ai Reading */
       ai_reading: string;
+    };
+    /** UsageEventCreate */
+    UsageEventCreate: {
+      /**
+       * Visitor Id
+       * Format: uuid
+       */
+      visitor_id: string;
+      /**
+       * Event
+       * @enum {string}
+       */
+      event: "visit" | "reading_completed";
+      /** Spread */
+      spread?:
+        ("daily" | "three" | "lenormand-three" | "lenormand-nine") | null;
+    };
+    /** UsageStats */
+    UsageStats: {
+      /** Days */
+      days: number;
+      /** Daily */
+      daily: components["schemas"]["DailyVisitors"][];
+      /** Visitors */
+      visitors: number;
+      /** Returning Visitors */
+      returning_visitors: number;
+      /** Return Rate */
+      return_rate: number;
+      /** Spreads */
+      spreads: components["schemas"]["SpreadUsage"][];
     };
     /** ValidationError */
     ValidationError: {
@@ -377,6 +502,37 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["FollowUpRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  practice_api_v1_ai_practice_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PracticeRequest"];
       };
     };
     responses: {
@@ -555,6 +711,68 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Reading"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  record_usage_event_api_v1_usage_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UsageEventCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  usage_stats_api_v1_usage_stats_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UsageStats"];
         };
       };
       /** @description Validation Error */

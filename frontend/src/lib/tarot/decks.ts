@@ -214,10 +214,12 @@ export function summarizeTarot(items: ReadingItem<TarotCard>[]): string[] {
   if (energy.length) out.push(energy.join(""));
 
   const last = items[items.length - 1];
+  // The sentence names the orientation itself, so use the plain name ("「星星」是逆位").
+  const lastName = `「${last.card.nameZh}」`;
   out.push(
     last.orientation === "upright"
-      ? `最後一張${tarotName(last)}是正位，整體走向是開展的，順著現在的節奏前進即可。`
-      : `最後一張${tarotName(last)}是逆位，若不做調整，眼前的阻礙可能會延續。不妨從「${items[Math.floor(total / 2)].position.label}」那張牌的課題著手，改變會從那裡開始。`,
+      ? `最後一張${lastName}是正位，整體走向是開展的，順著現在的節奏前進即可。`
+      : `最後一張${lastName}是逆位，若不做調整，眼前的阻礙可能會延續。不妨從「${items[Math.floor(total / 2)].position.label}」那張牌的課題著手，改變會從那裡開始。`,
   );
   return out;
 }

@@ -12,6 +12,11 @@ MAX_INTERPRETATION = 10_000
 MAX_ANSWER = 5_000
 
 # US-02 AC3: a question of only spaces is blank, so strip before checking the length.
+# What a learner writes in practice mode (US-27).
+MAX_PRACTICE = 500
+PracticeText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_PRACTICE)
+]
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 

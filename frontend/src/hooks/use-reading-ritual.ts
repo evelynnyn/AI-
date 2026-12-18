@@ -55,7 +55,10 @@ export function useReadingRitual(spread: Spread, deck: Deck) {
   const startShuffle = () => setPhase("shuffle");
 
   const finishShuffle = () => {
-    setPile(shuffleDeck(deck.cards, deck.supportsReversed));
+    const cards = spread.majorOnly
+      ? deck.cards.filter((c) => "arcana" in c && c.arcana === "major")
+      : deck.cards;
+    setPile(shuffleDeck(cards, deck.supportsReversed));
     setPhase("pick");
   };
 

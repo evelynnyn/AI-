@@ -31,10 +31,13 @@ npx supabase db reset        # applies supabase/migrations and seed.sql
 ## 3. RLS integration tests
 
 ```bash
-cd backend && pytest -m integration
+eval "$(npx supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+cd backend && SUPABASE_URL=$API_URL SUPABASE_ANON_KEY=$ANON_KEY SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY pytest -m integration
 ```
 
-These skip themselves when Supabase is not running; a skip here means step 2 did not work.
+- These skip themselves when Supabase is not running; a skip here means step 2 did not work.
+- Export the real local keys: `tests/conftest.py` otherwise fills in a fake anon key.
+- The service_role key is the throwaway local one, used only by the US-24 test to make a stats admin; the app never reads it.
 
 ## 4. Backend with the mock AI, then E2E
 

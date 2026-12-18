@@ -40,6 +40,20 @@ returns 429/503 with a friendly message while card meanings still show. Counts a
 start over at midnight Taiwan time or on restart. Behind a hosting proxy set `TRUST_PROXY_HEADERS=true`. Everyone on
 one network (a classroom) shares a guest count, so sign in for demos or raise the per-visitor limit.
 
+## Pages
+
+- `/reading/daily`: one card a day from the 22 major arcana, with a short guidance; reopening it the same
+  Taiwan day shows that card again (US-25).
+- Result pages: 「存成圖卡」 makes a 1080×1920 image without the question, shared through the phone's share
+  sheet or downloaded (US-26).
+- Question page: 「練習模式」 asks for your own reading first and the reader gives feedback before the full
+  reading (US-27).
+- `/collection`: the 78 tarot cards, unlocked as they come up in your readings (US-28).
+- `/admin/stats`: daily visitors, returning visitors and readings per spread for the last 30 days (US-24).
+  Only an anonymous browser id, the event and the spread are stored. To let an account see it, run in the
+  Supabase SQL editor:
+  `insert into public.stats_admins (user_id) select id from auth.users where email = '<email>';`
+
 ## Cloud Supabase
 
 Create a project at supabase.com (region: Asia-Pacific), then:

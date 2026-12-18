@@ -5,7 +5,7 @@ import { drawCards } from "./reading";
 // Each test and step names the acceptance criterion it checks (see the GitHub issues).
 // Needs the backend with LLM_PROVIDER=mock (see README); Supabase is not used by guests.
 
-test("US-01 / US-02 / US-03 / US-04 / US-05 / US-06 / US-08 / US-09 / US-10 / US-13 / US-14: a guest reads the daily card, asks a follow-up and finds it in history", async ({
+test("US-01 / US-02 / US-03 / US-04 / US-05 / US-06 / US-08 / US-09 / US-10 / US-13 / US-14 / US-25: a guest reads the daily card, asks a follow-up and finds it in history", async ({
   page,
 }) => {
   test.skip(
@@ -61,5 +61,14 @@ test("US-01 / US-02 / US-03 / US-04 / US-05 / US-06 / US-08 / US-09 / US-10 / US
     await page.getByRole("button", { name: /今天我需要留意什麼？/ }).click();
     await expect(page.getByText("測試用的假解讀")).toBeVisible();
     await expect(page.getByText("你問「我該主動一點嗎？」")).toBeVisible();
+  });
+
+  await test.step("US-25 AC2: today's daily card comes back instead of a new draw", async () => {
+    await page.goto("/reading/daily");
+    await expect(page.getByText("今天的牌已經抽好了")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByText("測試用的假解讀")).toBeVisible();
+    await expect(page.getByRole("button", { name: "開始洗牌" })).toHaveCount(0);
   });
 });

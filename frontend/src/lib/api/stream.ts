@@ -6,6 +6,9 @@ import type { components } from "./types";
 export type AiReadingRequest = components["schemas"]["AiReadingRequest"];
 export type FollowUpRequest = components["schemas"]["FollowUpRequest"];
 export type SuggestionsRequest = components["schemas"]["SuggestionsRequest"];
+export type PracticeRequest = components["schemas"]["PracticeRequest"];
+export type AiStreamPath =
+  "/api/v1/ai/reading" | "/api/v1/ai/follow-up" | "/api/v1/ai/practice";
 
 /**
  * The stream failed. `crisis` means show helplines and no retry (SEC-01);
@@ -52,8 +55,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * friendly message on failure; text already shown stays on screen (US-12).
  */
 export async function streamFromApi(
-  path: "/api/v1/ai/reading" | "/api/v1/ai/follow-up",
-  body: AiReadingRequest | FollowUpRequest,
+  path: AiStreamPath,
+  body: AiReadingRequest | FollowUpRequest | PracticeRequest,
   onText: (chunk: string) => void,
   {
     signal,
@@ -68,7 +71,9 @@ export async function streamFromApi(
     [result] = await Promise.all([
       path === "/api/v1/ai/reading"
         ? api.POST(path, { ...options, body: body as AiReadingRequest })
-        : api.POST(path, { ...options, body: body as FollowUpRequest }),
+        : path === "/api/v1/ai/practice"
+          ? api.POST(path, { ...options, body: body as PracticeRequest })
+          : api.POST(path, { ...options, body: body as FollowUpRequest }),
       sleep(minDelayMs),
     ]);
   } catch {

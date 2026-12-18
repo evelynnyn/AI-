@@ -58,6 +58,20 @@ describe("tarot deck", () => {
     expect(energy).toContain("3 張牌中有 3 張大阿爾克那");
     expect(advice).toContain("最後一張「星星」是正位");
   });
+
+  it("US-06 AC2: a reversed last card is called reversed once, not twice", () => {
+    const positions = SPREADS.three.positions;
+    const items: ReadingItem<TarotCard>[] = [
+      { card: tarot("fool"), orientation: "upright", position: positions[0] },
+      { card: tarot("tower"), orientation: "upright", position: positions[1] },
+      { card: tarot("star"), orientation: "reversed", position: positions[2] },
+    ];
+
+    const advice = tarotDeck.summarize(items).at(-1)!;
+
+    expect(advice).toContain("最後一張「星星」是逆位");
+    expect(advice).not.toContain("逆位是逆位");
+  });
 });
 
 describe("Lenormand deck", () => {

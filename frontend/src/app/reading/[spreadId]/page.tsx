@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { DailyReading } from "@/components/reading/daily-gate";
 import { ReadingFlow } from "@/components/reading/reading-flow";
 import { SPREADS, SPREAD_LIST, isSpreadId } from "@/lib/tarot/spreads";
 
@@ -21,5 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ReadingPage({ params }: Params) {
   const { spreadId } = await params;
   if (!isSpreadId(spreadId)) notFound();
+  // The daily card can be drawn once a day (US-25).
+  if (spreadId === "daily") return <DailyReading />;
   return <ReadingFlow spreadId={spreadId} />;
 }

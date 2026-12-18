@@ -169,3 +169,24 @@ def test_sec04_ac2_claude_refusal_raises_refusal_once() -> None:
     assert excinfo.value.kind == "refusal"
     assert len(calls) == 1
     assert calls[0]["model"] == "claude-sonnet-5-5"
+
+
+# US-25 每日一牌
+
+
+def test_us25_ac1_daily_card_asks_for_a_short_guidance() -> None:
+    daily = context("daily", [AiCard(card_id="sun")])
+    system = ai_prompts.build_system_prompt(readers()["fool"], daily.spread)
+    text = ai_prompts.build_reading_context(daily)
+
+    assert "【每日一牌的指引】" in system
+    assert "【主要解讀的結構與字數】" not in system
+    assert "總長度目標約 60 到 120 字" in text
+
+
+def test_us25_ac1_other_spreads_keep_the_full_reading() -> None:
+    three = context("three", THREE_CARDS)
+    system = ai_prompts.build_system_prompt(readers()["fool"], three.spread)
+
+    assert "【主要解讀的結構與字數】" in system
+    assert "【每日一牌的指引】" not in system

@@ -31,6 +31,9 @@ interface QuestionStepProps {
   readerId: ReaderId;
   onReaderChange: (id: ReaderId) => void;
   onSubmit: () => void;
+  /** Practice mode: write your own reading before the AI's (US-27). */
+  practice?: boolean;
+  onPracticeChange?: (practice: boolean) => void;
 }
 
 /** Step 1: write the question, with tappable examples (US-02) and the reader picker (US-07). */
@@ -41,6 +44,8 @@ export function QuestionStep({
   readerId,
   onReaderChange,
   onSubmit,
+  practice = false,
+  onPracticeChange,
 }: QuestionStepProps) {
   const {
     register,
@@ -146,6 +151,23 @@ export function QuestionStep({
         <div className="mt-2">
           <ReaderPicker value={readerId} onChange={onReaderChange} />
         </div>
+
+        {onPracticeChange && (
+          <label className="text-cream mt-6 flex items-start gap-2 text-left text-sm leading-relaxed">
+            <input
+              type="checkbox"
+              checked={practice}
+              onChange={(e) => onPracticeChange(e.target.checked)}
+              className="accent-champagne mt-1 size-4 shrink-0"
+            />
+            <span>
+              練習模式
+              <span className="text-muted-foreground">
+                ：翻開牌後先寫下自己的解讀，解讀師會給你回饋，再看完整解讀。
+              </span>
+            </span>
+          </label>
+        )}
 
         <PillButton type="submit" className="mt-8 w-full sm:w-auto">
           開始洗牌
