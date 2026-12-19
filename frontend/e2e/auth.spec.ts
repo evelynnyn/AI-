@@ -24,18 +24,24 @@ test("US-29 / US-13 / US-30: sign up, save a three-card reading to the account, 
     "set E2E_SUPABASE=1 with local Supabase + backend running",
   );
 
-  // Projects run in parallel, so include the project name to keep emails unique.
-  const email = `e2e-${testInfo.project.name}-${Date.now()}@example.com`;
+  // Projects run in parallel, so include the project name to keep usernames unique.
+  const username = `e2e${testInfo.project.name[0]}${Date.now().toString(36)}`;
   const question = "這個月的感情運勢如何？";
 
   await test.step("US-29 AC3: a new user signs up and lands on the history page", async () => {
     await page.goto("/login");
     await page.getByRole("button", { name: "建立帳號" }).click();
-    await page.getByLabel("電子郵件").fill(email);
+    await page.getByLabel("帳號").fill(username);
     await page.getByLabel("密碼").fill("e2e-password-123");
     await page.getByRole("button", { name: "註冊" }).click();
     // The dev server compiles the page on first visit, so allow extra time.
     await expect(page).toHaveURL(/\/readings/, { timeout: 30_000 });
+  });
+
+  await test.step("US-29 AC13: the header shows the username (hidden on phones to save space)", async () => {
+    const name = page.getByRole("banner").getByText(username);
+    await expect(name).toBeAttached();
+    if (testInfo.project.name !== "mobile") await expect(name).toBeVisible();
   });
 
   await test.step("US-29 AC11: a signed-in user opening /login goes straight on", async () => {
@@ -81,5 +87,17 @@ test("US-29 / US-13 / US-30: sign up, save a three-card reading to the account, 
     await expect(
       page.getByRole("banner").getByRole("link", { name: "登入" }),
     ).toBeVisible();
+  });
+
+  await test.step("US-29 AC12: the same username, in other letter case, cannot sign up again", async () => {
+    await page.goto("/login");
+    await page.getByRole("button", { name: "建立帳號" }).click();
+    await page.getByLabel("帳號").fill(username.toUpperCase());
+    await page.getByLabel("密碼").fill("another-password-456");
+    await page.getByRole("button", { name: "註冊" }).click();
+    await expect(
+      page.getByText("這個帳號已經有人使用，請換一個"),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
   });
 });

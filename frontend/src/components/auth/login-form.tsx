@@ -17,10 +17,15 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  USERNAME_MAX,
+  usernameSchema,
+  usernameToEmail,
+} from "@/lib/auth/username";
 import { createClient } from "@/lib/supabase/client";
 
 export const credentialsSchema = z.object({
-  email: z.email("請輸入有效的電子郵件"),
+  username: usernameSchema,
   password: z.string().min(8, "密碼至少需要 8 個字元"),
 });
 
@@ -28,9 +33,9 @@ type Credentials = z.infer<typeof credentialsSchema>;
 type Mode = "sign-in" | "sign-up";
 
 const AUTH_ERRORS: Record<string, string> = {
-  invalid_credentials: "電子郵件或密碼不正確",
-  user_already_exists: "這個電子郵件已經註冊過，請直接登入",
-  email_not_confirmed: "請先到信箱點擊確認連結，再登入",
+  invalid_credentials: "帳號或密碼不正確",
+  user_already_exists: "這個帳號已經有人使用，請換一個",
+  email_exists: "這個帳號已經有人使用，請換一個",
   weak_password: "密碼強度不足，請換一個更長的密碼",
 };
 
@@ -59,11 +64,11 @@ export function LoginForm({
   const callbackUrl = () =>
     `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
-  async function onSubmit({ email, password }: Credentials) {
+  async function onSubmit({ username, password }: Credentials) {
     setError(null);
     setNotice(null);
     const supabase = createClient();
-    const redirectTo = callbackUrl();
+    const email = usernameToEmail(username);
 
     const { data, error: authError } =
       mode === "sign-in"
@@ -71,7 +76,7 @@ export function LoginForm({
         : await supabase.auth.signUp({
             email,
             password,
-            options: { emailRedirectTo: redirectTo },
+            options: { data: { username: username.trim() } },
           });
 
     if (authError) {
@@ -79,7 +84,9 @@ export function LoginForm({
       return;
     }
     if (!data.session) {
-      setNotice("註冊成功！請到信箱點擊確認連結，完成後即可登入。");
+      // Only when the project still asks for email confirmation, which usernames cannot do.
+      setNotice("帳號已建立，請直接登入。");
+      setMode("sign-in");
       return;
     }
     router.replace(next);
@@ -92,7 +99,7 @@ export function LoginForm({
       provider: "google",
       options: { redirectTo: callbackUrl() },
     });
-    if (authError) setError("無法使用 Google 登入，請改用電子郵件登入");
+    if (authError) setError("無法使用 Google 登入，請改用帳號密碼登入");
   }
 
   const isSignIn = mode === "sign-in";
@@ -125,16 +132,27 @@ export function LoginForm({
           noValidate
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">電子郵件</Label>
+            <Label htmlFor="username">帳號</Label>
             <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              aria-invalid={!!errors.email}
-              {...register("email")}
+              id="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={USERNAME_MAX}
+              aria-invalid={!!errors.username}
+              aria-describedby={isSignIn ? undefined : "username-hint"}
+              {...register("username")}
             />
-            {errors.email && (
-              <p className="text-destructive text-sm">{errors.email.message}</p>
+            {errors.username ? (
+              <p className="text-destructive text-sm">
+                {errors.username.message}
+              </p>
+            ) : (
+              !isSignIn && (
+                <p id="username-hint" className="text-muted-foreground text-xs">
+                  3～20 個字，可用英文字母、數字和底線，不分大小寫。
+                </p>
+              )
             )}
           </div>
           <div className="flex flex-col gap-2">

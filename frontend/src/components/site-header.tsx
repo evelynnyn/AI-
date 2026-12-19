@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { signOut } from "@/app/(auth)/actions";
+import { displayName } from "@/lib/auth/username";
 import { createClient } from "@/lib/supabase/server";
 
 const pill =
@@ -32,7 +33,7 @@ export async function SiteHeader() {
           {user ? (
             <>
               <span className="text-muted-foreground hidden max-w-[10rem] truncate text-sm sm:inline">
-                {user.email}
+                {displayName(user)}
               </span>
               <form action={signOut}>
                 <button type="submit" className={pill}>
