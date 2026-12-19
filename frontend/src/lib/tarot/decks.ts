@@ -119,60 +119,57 @@ const tarotKeywords = (it: ReadingItem<TarotCard>) =>
     .slice(0, 2)
     .join("、");
 
-/** Rule-based tarot summary: story line, overall energy, then advice from the last card. */
-export function summarizeTarot(items: ReadingItem<TarotCard>[]): string[] {
-  const out: string[] = [];
-  if (items.length === 0) return out;
-
-  if (items.length === 1) {
-    const it = items[0];
-    out.push(`你抽到了${tarotName(it)}，關鍵字是「${tarotKeywords(it)}」。`);
-    if (it.card.arcana === "major") {
-      out.push(
-        "這是一張大阿爾克那，代表今天的訊息與較深層的人生課題有關，值得放慢腳步細細體會。",
-      );
-    } else {
-      const suit = SUIT_INFO[it.card.suit!];
-      out.push(
-        `${suit.nameZh}牌屬於${suit.element}元素，提醒你今天把心思放在${suit.theme}上。`,
-      );
-    }
+/** One card (the daily card): name and keywords, major or suit, then orientation. */
+function summarizeOneCard(it: ReadingItem<TarotCard>): string[] {
+  const out = [`你抽到了${tarotName(it)}，關鍵字是「${tarotKeywords(it)}」。`];
+  if (it.card.arcana === "major") {
     out.push(
-      it.orientation === "upright"
-        ? "正位的能量流動順暢，今天適合主動出擊，照著牌的提示去行動。"
-        : "逆位代表能量受阻或轉向內在。今天不妨先停下來，覺察是什麼讓你卡住了。",
+      "這是一張大阿爾克那，代表今天的訊息與較深層的人生課題有關，值得放慢腳步細細體會。",
     );
-    return out;
+  } else {
+    const suit = SUIT_INFO[it.card.suit!];
+    out.push(
+      `${suit.nameZh}牌屬於${suit.element}元素，提醒你今天把心思放在${suit.theme}上。`,
+    );
   }
+  out.push(
+    it.orientation === "upright"
+      ? "正位的能量流動順暢，今天適合主動出擊，照著牌的提示去行動。"
+      : "逆位代表能量受阻或轉向內在。今天不妨先停下來，覺察是什麼讓你卡住了。",
+  );
+  return out;
+}
 
+/** The cards in order: a past-present-future story when the spread has those positions. */
+function storyLine(items: ReadingItem<TarotCard>[]): string {
   const byId = Object.fromEntries(items.map((it) => [it.position.id, it]));
   const { past, present, future } = byId;
   if (past && present && future) {
-    out.push(
-      `回顧過去，${tarotName(past)}帶來「${tarotKeywords(past)}」的影響；此刻，${tarotName(present)}點出「${tarotKeywords(present)}」是你正在面對的課題；照目前的方向走下去，未來會遇見${tarotName(future)}所代表的「${tarotKeywords(future)}」。`,
-    );
-  } else {
-    out.push(
-      items
-        .map(
-          (it) =>
-            `「${it.position.label}」是${tarotName(it)}（${tarotKeywords(it)}）`,
-        )
-        .join("；") + "。",
-    );
+    return `回顧過去，${tarotName(past)}帶來「${tarotKeywords(past)}」的影響；此刻，${tarotName(present)}點出「${tarotKeywords(present)}」是你正在面對的課題；照目前的方向走下去，未來會遇見${tarotName(future)}所代表的「${tarotKeywords(future)}」。`;
   }
+  return (
+    items
+      .map(
+        (it) =>
+          `「${it.position.label}」是${tarotName(it)}（${tarotKeywords(it)}）`,
+      )
+      .join("；") + "。"
+  );
+}
 
+/** Patterns across the cards: majors, the leading suit, reversals, court cards, aces. */
+function energyNotes(items: ReadingItem<TarotCard>[]): string[] {
   const total = items.length;
   const majors = items.filter((it) => it.card.arcana === "major").length;
   const reversed = items.filter((it) => it.orientation === "reversed").length;
-  const energy: string[] = [];
+  const notes: string[] = [];
 
   if (majors / total >= 0.5) {
-    energy.push(
+    notes.push(
       `${total} 張牌中有 ${majors} 張大阿爾克那，這件事牽涉人生的重要課題，背後有比你想像更大的力量在推動，順勢而為會比硬碰硬更有效。`,
     );
   } else if (majors === 0) {
-    energy.push(
+    notes.push(
       "沒有出現大阿爾克那，這件事主要掌握在你自己的日常選擇裡，改變的鑰匙就在你手上。",
     );
   }
@@ -186,15 +183,15 @@ export function summarizeTarot(items: ReadingItem<TarotCard>[]): string[] {
   const [top, second] = [...suitCount.entries()].sort((a, b) => b[1] - a[1]);
   if (top && top[1] >= 2 && (!second || top[1] > second[1])) {
     const suit = SUIT_INFO[top[0]];
-    energy.push(
+    notes.push(
       `${suit.nameZh}牌最多（${suit.element}元素），重點落在${suit.theme}。`,
     );
   }
 
   if (reversed === 0)
-    energy.push("全部都是正位，能量流動順暢，是向外行動、推進計畫的好時機。");
+    notes.push("全部都是正位，能量流動順暢，是向外行動、推進計畫的好時機。");
   else if (reversed / total >= 0.5)
-    energy.push(
+    notes.push(
       `有 ${reversed} 張逆位牌，能量有些受阻或轉向內在，先處理心裡的卡關，再急著向外推進。`,
     );
 
@@ -202,24 +199,36 @@ export function summarizeTarot(items: ReadingItem<TarotCard>[]): string[] {
     (it) => it.card.arcana === "minor" && it.card.number >= 11,
   );
   if (courts.length >= 2) {
-    energy.push(
+    notes.push(
       "出現多張宮廷牌，身邊的人在這件事中扮演重要角色，或你需要展現某種性格特質。",
     );
   }
   if (items.some((it) => it.card.arcana === "minor" && it.card.number === 1)) {
-    energy.push("出現了王牌，新的種子正在萌芽，留意剛出現的機會。");
+    notes.push("出現了王牌，新的種子正在萌芽，留意剛出現的機會。");
   }
-  if (energy.length) out.push(energy.join(""));
+  return notes;
+}
 
+/** Advice from the last card; a reversed one points back to the middle position. */
+function closingAdvice(items: ReadingItem<TarotCard>[]): string {
   const last = items[items.length - 1];
   // The sentence names the orientation itself, so use the plain name ("「星星」是逆位").
   const lastName = `「${last.card.nameZh}」`;
-  out.push(
-    last.orientation === "upright"
-      ? `最後一張${lastName}是正位，整體走向是開展的，順著現在的節奏前進即可。`
-      : `最後一張${lastName}是逆位，若不做調整，眼前的阻礙可能會延續。不妨從「${items[Math.floor(total / 2)].position.label}」那張牌的課題著手，改變會從那裡開始。`,
-  );
-  return out;
+  return last.orientation === "upright"
+    ? `最後一張${lastName}是正位，整體走向是開展的，順著現在的節奏前進即可。`
+    : `最後一張${lastName}是逆位，若不做調整，眼前的阻礙可能會延續。不妨從「${items[Math.floor(items.length / 2)].position.label}」那張牌的課題著手，改變會從那裡開始。`;
+}
+
+/** Rule-based tarot summary: story line, overall energy, then advice from the last card. */
+export function summarizeTarot(items: ReadingItem<TarotCard>[]): string[] {
+  if (items.length === 0) return [];
+  if (items.length === 1) return summarizeOneCard(items[0]);
+  const energy = energyNotes(items);
+  return [
+    storyLine(items),
+    ...(energy.length ? [energy.join("")] : []),
+    closingAdvice(items),
+  ];
 }
 
 export const tarotDeck: Deck<TarotCard> = {
