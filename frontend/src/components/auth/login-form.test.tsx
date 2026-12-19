@@ -115,7 +115,7 @@ describe("LoginForm", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("US-29 AC12: a username with spaces, symbols or Chinese is rejected before sending", async () => {
+  it("US-29 AC13: a username with spaces, symbols or Chinese is rejected before sending", async () => {
     render(
       <LoginForm
         next="/readings"

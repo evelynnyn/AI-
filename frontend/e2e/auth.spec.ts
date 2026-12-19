@@ -38,7 +38,7 @@ test("US-29 / US-13 / US-30: sign up, save a three-card reading to the account, 
     await expect(page).toHaveURL(/\/readings/, { timeout: 30_000 });
   });
 
-  await test.step("US-29 AC13: the header shows the username (hidden on phones to save space)", async () => {
+  await test.step("US-29 AC14: the header shows the username (hidden on phones to save space)", async () => {
     const name = page.getByRole("banner").getByText(username);
     await expect(name).toBeAttached();
     if (testInfo.project.name !== "mobile") await expect(name).toBeVisible();
@@ -89,7 +89,7 @@ test("US-29 / US-13 / US-30: sign up, save a three-card reading to the account, 
     ).toBeVisible();
   });
 
-  await test.step("US-29 AC12: the same username, in other letter case, cannot sign up again", async () => {
+  await test.step("US-29 AC13: the same username, in other letter case, cannot sign up again", async () => {
     await page.goto("/login");
     await page.getByRole("button", { name: "建立帳號" }).click();
     await page.getByLabel("帳號").fill(username.toUpperCase());
