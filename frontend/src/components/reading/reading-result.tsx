@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { CardFace } from "@/components/card/card-face";
 import { RoseCorner } from "@/components/common/ornament";
 import type { DrawnCard } from "@/lib/api/client";
-import { buildAiPrompt } from "@/lib/tarot/ai-prompt";
 import {
   findCard,
   getDeck,
@@ -14,7 +13,6 @@ import type { Spread } from "@/lib/tarot/spreads";
 
 import { buildShareCard } from "@/lib/share/share-card";
 
-import { AiPromptPanel } from "./ai-prompt-panel";
 import { ShareCardButton } from "./share-card-button";
 
 interface ReadingResultProps {
@@ -22,7 +20,7 @@ interface ReadingResultProps {
   question: string;
   cards: DrawnCard[];
   createdAt: string;
-  /** Shown after the card meanings, before the copy-to-AI panel (the AI reader). */
+  /** Shown after the card meanings (the AI reader). */
   extra?: ReactNode;
   showHeader?: boolean;
 }
@@ -51,7 +49,6 @@ export function ReadingResult({
       : [];
   });
   const summary = deck.summarize(items);
-  const aiPrompt = buildAiPrompt({ deck, spread, question, items, createdAt });
 
   return (
     <article className="mx-auto w-full max-w-2xl">
@@ -152,8 +149,6 @@ export function ReadingResult({
           }
         />
       )}
-
-      <AiPromptPanel prompt={aiPrompt} />
     </article>
   );
 }

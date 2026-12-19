@@ -63,8 +63,6 @@ export interface Deck<C extends BaseCard = BaseCard> {
   nameEn: string;
   cards: C[];
   supportsReversed: boolean;
-  /** Hint appended to the prompt users can copy to another AI. */
-  aiReadingHint: string;
   getFaceInfo: (card: C) => CardFaceInfo;
   getInterpretation: (card: C, orientation: Orientation) => CardInterpretation;
   summarize: (items: ReadingItem<C>[]) => string[];
@@ -230,8 +228,6 @@ export const tarotDeck: Deck<TarotCard> = {
   nameEn: "Tarot",
   cards: tarotJson as TarotCard[],
   supportsReversed: true,
-  aiReadingHint:
-    "請以偉特塔羅（Rider-Waite-Smith）的傳統牌義為基礎，並注意正位與逆位的差異。",
   getFaceInfo(card) {
     if (card.arcana === "major") {
       return {
@@ -323,8 +319,6 @@ export const lenormandDeck: Deck<LenormandCard> = {
   nameEn: "Lenormand",
   cards: lenormandJson as LenormandCard[],
   supportsReversed: false,
-  aiReadingHint:
-    "雷諾曼牌不分正逆位，請把相鄰的牌組合起來讀：前一張牌是主題，後一張牌描述它的性質或走向。",
   getFaceInfo(card) {
     const red = /[♥♦]/.test(card.playingCard);
     return {
