@@ -59,7 +59,7 @@ describe("LoginForm", () => {
 
     // The username is turned into the internal address, lower-cased.
     expect(signInWithPassword).toHaveBeenCalledWith({
-      email: "luna_tarot@users.star-tarot.example",
+      email: "luna_tarot@star-tarot.example.com",
       password: "password123",
     });
     expect(replace).toHaveBeenCalledWith("/readings");
@@ -105,7 +105,7 @@ describe("LoginForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "註冊" }));
 
     expect(signUp).toHaveBeenCalledWith({
-      email: "luna_tarot@users.star-tarot.example",
+      email: "luna_tarot@star-tarot.example.com",
       password: "password123",
       options: { data: { username: "Luna_Tarot" } },
     });

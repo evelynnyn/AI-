@@ -4,7 +4,7 @@ import { displayName, usernameSchema, usernameToEmail } from "./username";
 
 describe("username", () => {
   it("US-29 AC13: names differing only in case are the same account", () => {
-    expect(usernameToEmail("Luna")).toBe("luna@users.star-tarot.example");
+    expect(usernameToEmail("Luna")).toBe("luna@star-tarot.example.com");
     expect(usernameToEmail(" luna ")).toBe(usernameToEmail("LUNA"));
   });
 
@@ -18,13 +18,13 @@ describe("username", () => {
   it("US-29 AC14: the header shows the username, never the internal address", () => {
     expect(
       displayName({
-        email: "luna@users.star-tarot.example",
+        email: "luna@star-tarot.example.com",
         user_metadata: { username: "Luna" },
       }),
     ).toBe("Luna");
     expect(
       displayName({
-        email: "luna@users.star-tarot.example",
+        email: "luna@star-tarot.example.com",
         user_metadata: {},
       }),
     ).toBe("luna");

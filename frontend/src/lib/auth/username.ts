@@ -6,7 +6,7 @@ import { z } from "zod";
  * receive mail. Usernames are case-insensitive: "Luna" and "luna" are the same account,
  * and Supabase rejects a second sign-up with the same address, so names are unique.
  */
-export const USERNAME_DOMAIN = "users.star-tarot.example";
+export const USERNAME_DOMAIN = "star-tarot.example.com";
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
 

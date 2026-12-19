@@ -110,3 +110,11 @@ def test_us14_ac1_ac2_owner_can_update_but_others_cannot() -> None:
     assert updated.interpretation == "星星說……"
     assert updated.follow_ups == [FollowUp(question="然後呢？", answer="慢慢來。")]
     assert alice_repo.list_for_user(alice_id)[0].interpretation == "星星說……"
+
+
+def test_us13_ac10_guests_cannot_reach_the_readings_table() -> None:
+    """Guests keep readings in the browser; the API role for guests has no table access."""
+    from app.db.supabase import create_anon_client
+
+    with pytest.raises(Exception, match="permission denied"):
+        create_anon_client().table("readings").select("*").execute()
