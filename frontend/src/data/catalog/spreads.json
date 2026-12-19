@@ -6,6 +6,7 @@
     "nameEn": "Daily Card",
     "description": "抽一張牌，看看今天宇宙想提醒你什麼。",
     "icon": "☉",
+    "majorOnly": true,
     "positions": [
       {
         "id": "today",

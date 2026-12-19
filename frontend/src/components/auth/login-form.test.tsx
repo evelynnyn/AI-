@@ -23,11 +23,19 @@ describe("LoginForm", () => {
   });
 
   it("US-29 AC4: shows validation messages in Traditional Chinese", async () => {
-    render(<LoginForm next="/readings" callbackFailed={false} />);
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "登入" }));
 
-    expect(await screen.findByText("請輸入有效的電子郵件")).toBeInTheDocument();
+    expect(
+      await screen.findByText("帳號至少需要 3 個字元"),
+    ).toBeInTheDocument();
     expect(screen.getByText("密碼至少需要 8 個字元")).toBeInTheDocument();
     expect(signInWithPassword).not.toHaveBeenCalled();
   });
@@ -37,17 +45,21 @@ describe("LoginForm", () => {
       data: { session: {} },
       error: null,
     });
-    render(<LoginForm next="/readings" callbackFailed={false} />);
-
-    await userEvent.type(
-      screen.getByLabelText("電子郵件"),
-      "tarot@example.com",
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
     );
+
+    await userEvent.type(screen.getByLabelText("帳號"), "Luna_Tarot");
     await userEvent.type(screen.getByLabelText("密碼"), "password123");
     await userEvent.click(screen.getByRole("button", { name: "登入" }));
 
+    // The username is turned into the internal address, lower-cased.
     expect(signInWithPassword).toHaveBeenCalledWith({
-      email: "tarot@example.com",
+      email: "luna_tarot@star-tarot.example.com",
       password: "password123",
     });
     expect(replace).toHaveBeenCalledWith("/readings");
@@ -58,16 +70,19 @@ describe("LoginForm", () => {
       data: { session: null },
       error: { code: "invalid_credentials" },
     });
-    render(<LoginForm next="/readings" callbackFailed={false} />);
-
-    await userEvent.type(
-      screen.getByLabelText("電子郵件"),
-      "tarot@example.com",
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
     );
+
+    await userEvent.type(screen.getByLabelText("帳號"), "Luna_Tarot");
     await userEvent.type(screen.getByLabelText("密碼"), "wrongpass1");
     await userEvent.click(screen.getByRole("button", { name: "登入" }));
 
-    expect(await screen.findByText("電子郵件或密碼不正確")).toBeInTheDocument();
+    expect(await screen.findByText("帳號或密碼不正確")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -76,25 +91,67 @@ describe("LoginForm", () => {
       data: { session: null },
       error: { code: "user_already_exists" },
     });
-    render(<LoginForm next="/readings" callbackFailed={false} />);
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "建立帳號" }));
-    await userEvent.type(
-      screen.getByLabelText("電子郵件"),
-      "tarot@example.com",
-    );
+    await userEvent.type(screen.getByLabelText("帳號"), "Luna_Tarot");
     await userEvent.type(screen.getByLabelText("密碼"), "password123");
     await userEvent.click(screen.getByRole("button", { name: "註冊" }));
 
-    expect(signUp).toHaveBeenCalledWith(
-      expect.objectContaining({
-        email: "tarot@example.com",
-        password: "password123",
-      }),
-    );
+    expect(signUp).toHaveBeenCalledWith({
+      email: "luna_tarot@star-tarot.example.com",
+      password: "password123",
+      options: { data: { username: "Luna_Tarot" } },
+    });
     expect(
-      await screen.findByText("這個電子郵件已經註冊過，請直接登入"),
+      await screen.findByText("這個帳號已經有人使用，請換一個"),
     ).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("US-29 AC13: a username with spaces, symbols or Chinese is rejected before sending", async () => {
+    render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "建立帳號" }));
+    await userEvent.type(screen.getByLabelText("帳號"), "星語 luna!");
+    await userEvent.type(screen.getByLabelText("密碼"), "password123");
+    await userEvent.click(screen.getByRole("button", { name: "註冊" }));
+
+    expect(
+      await screen.findByText("帳號只能使用英文字母、數字和底線（_）"),
+    ).toBeInTheDocument();
+    expect(signUp).not.toHaveBeenCalled();
+  });
+
+  it("US-29 AC10: the Google button shows only when Google sign-in is turned on", () => {
+    const { rerender } = render(
+      <LoginForm
+        next="/readings"
+        callbackFailed={false}
+        googleEnabled={false}
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: "使用 Google 帳號登入" }),
+    ).toBeNull();
+
+    rerender(
+      <LoginForm next="/readings" callbackFailed={false} googleEnabled />,
+    );
+    expect(
+      screen.getByRole("button", { name: "使用 Google 帳號登入" }),
+    ).toBeInTheDocument();
   });
 });

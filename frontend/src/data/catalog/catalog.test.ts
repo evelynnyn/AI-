@@ -15,4 +15,10 @@ describe("catalog copies", () => {
       );
     },
   );
+
+  it("SEC-01 AC4: the helplines on screen are the ones the AI is told about", () => {
+    expect(readFileSync(join(FRONTEND, "helplines.json"), "utf8")).toBe(
+      readFileSync(join(BACKEND, "helplines.json"), "utf8"),
+    );
+  });
 });

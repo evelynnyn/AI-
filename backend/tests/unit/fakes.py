@@ -24,8 +24,9 @@ class InMemoryReadingsRepository:
     def update(self, user_id: str, reading_id: str, data: ReadingUpdate) -> Reading | None:
         for i, row in enumerate(self.rows):
             if row.id == reading_id and row.user_id == user_id:
-                self.rows[i] = row.model_copy(update=data.model_dump(exclude_unset=True))
-                self.rows[i] = Reading.model_validate(self.rows[i].model_dump())
+                # Validate the merged row, as the real repository does with the database row.
+                merged = {**row.model_dump(), **data.model_dump(exclude_unset=True)}
+                self.rows[i] = Reading.model_validate(merged)
                 return self.rows[i]
         return None
 

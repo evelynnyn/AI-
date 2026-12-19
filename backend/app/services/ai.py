@@ -16,10 +16,11 @@ from app.llm import ChatMessage, LLMError, LLMErrorKind, LLMProvider
 from app.schemas.ai import (
     AiReadingRequest,
     FollowUpRequest,
+    PracticeRequest,
     Suggestions,
     SuggestionsRequest,
 )
-from app.schemas.readings import MAX_FOLLOW_UPS
+from app.schemas.readings import MAX_ANSWER, MAX_FOLLOW_UPS, MAX_INTERPRETATION
 from app.services import ai_prompts
 from app.services.ai_prompts import ReadingContext, ReadingItem
 from app.services.safety import mentions_self_harm
@@ -76,19 +77,30 @@ def _line(data: dict[str, object]) -> bytes:
 
 
 async def stream_reply(
-    provider: LLMProvider, system: str, messages: list[ChatMessage], user_texts: list[str]
+    provider: LLMProvider,
+    system: str,
+    messages: list[ChatMessage],
+    user_texts: list[str],
+    max_chars: int,
 ) -> AsyncIterator[bytes]:
+    """Stream the reply as NDJSON. Stops at `max_chars`, the most that can be saved
+    and sent back with follow-ups, so a runaway reply cannot break the reading."""
     # SEC-01: stop before reading the cards when the user shows signs of self-harm.
     if any(mentions_self_harm(text) for text in user_texts):
         yield _line({"error": CRISIS_MESSAGE, "crisis": True})
         return
 
-    produced = False
+    produced = 0
     try:
         async for text in provider.stream_text(system, messages):
-            if text:
-                produced = True
-                yield _line({"t": text})
+            if not text:
+                continue
+            room = max_chars - produced
+            produced += len(text[:room])
+            yield _line({"t": text[:room]})
+            if len(text) >= room:
+                logger.warning("%s reply cut at %d characters", provider.name, max_chars)
+                break
         if not produced:
             raise LLMError("empty", f"{provider.name} returned no text")
         yield _line({"done": True})
@@ -105,9 +117,10 @@ def reading_stream(provider: LLMProvider, data: AiReadingRequest) -> AsyncIterat
     reader = readers()[data.reader]
     return stream_reply(
         provider,
-        ai_prompts.build_system_prompt(reader),
+        ai_prompts.build_system_prompt(reader, ctx.spread),
         [{"role": "user", "content": ai_prompts.build_reading_context(ctx)}],
         [data.question],
+        max_chars=MAX_INTERPRETATION,
     )
 
 
@@ -122,6 +135,21 @@ def follow_up_stream(provider: LLMProvider, data: FollowUpRequest) -> AsyncItera
         ai_prompts.build_follow_up_system_prompt(reader),
         ai_prompts.build_follow_up_messages(ctx, data.ai_reading, history, data.follow_up),
         [data.question, *(t.question for t in data.history), data.follow_up],
+        max_chars=MAX_ANSWER,
+    )
+
+
+def practice_stream(provider: LLMProvider, data: PracticeRequest) -> AsyncIterator[bytes]:
+    """Feedback on the learner's own reading (US-27). Self-harm signs in what they wrote
+    stop it before the AI is called, as for questions (US-27 AC4, SEC-01)."""
+    ctx = build_context(data)
+    reader = readers()[data.reader]
+    return stream_reply(
+        provider,
+        ai_prompts.build_practice_system_prompt(reader),
+        [{"role": "user", "content": ai_prompts.build_practice_message(ctx, data.user_reading)}],
+        [data.question, data.user_reading],
+        max_chars=MAX_ANSWER,
     )
 
 
@@ -149,9 +177,18 @@ def fallback_suggestions(has_reversed: bool) -> list[str]:
     ]
 
 
-async def suggest_follow_ups(provider: LLMProvider, data: SuggestionsRequest) -> Suggestions:
+def mentions_crisis(texts: list[str]) -> bool:
+    """SEC-01: these requests get the helplines and are never blocked by a usage limit."""
+    return any(mentions_self_harm(text) for text in texts)
+
+
+async def suggest_follow_ups(
+    provider: LLMProvider, data: SuggestionsRequest, use_ai: bool = True
+) -> Suggestions:
     ctx = build_context(data)
     fallback = fallback_suggestions(any(it.orientation == "reversed" for it in ctx.items))
+    if not use_ai:  # US-22 AC3: the site limit is reached, so no AI call
+        return Suggestions(suggestions=fallback, generated=False)
     try:
         text = "".join(
             [

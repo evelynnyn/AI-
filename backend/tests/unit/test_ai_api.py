@@ -95,7 +95,7 @@ def test_us07_ac3_unknown_reader_returns_422(provider: RecordingProvider) -> Non
 # US-08 綜合解讀
 
 
-def test_us08_ac1_reading_streams_text_then_done(provider: RecordingProvider) -> None:
+def test_us08_ac1_us12_ac4_reading_streams_text_then_done(provider: RecordingProvider) -> None:
     response = post("reading", THREE)
 
     assert response.status_code == 200
@@ -158,6 +158,29 @@ def test_us09_ac1_follow_up_carries_reading_and_history(provider: RecordingProvi
     assert messages[1]["content"] == READING
     assert messages[2]["content"] == "第0個問題"
     assert messages[-1]["content"].startswith("那我該先做什麼？")
+
+
+def test_us09_ac5_long_readings_and_answers_can_still_be_followed_up(
+    provider: RecordingProvider,
+) -> None:
+    long_reading = "牌" * 9_000
+    body = {
+        **follow_up_body(),
+        "ai_reading": long_reading,
+        "history": [{"question": "然後呢？", "answer": "說" * 4_500}],
+    }
+
+    assert lines(post("follow-up", body).text)[-1] == {"done": True}
+    assert post("follow-up/suggestions", {**THREE, "ai_reading": long_reading}).status_code == 200
+
+
+def test_us09_ac5_reading_longer_than_what_can_be_saved_returns_422(
+    provider: RecordingProvider,
+) -> None:
+    response = post("follow-up", {**follow_up_body(), "ai_reading": "牌" * 10_001})
+
+    assert response.status_code == 422
+    assert provider.calls == []
 
 
 def test_us09_ac2_sixth_follow_up_returns_400(provider: RecordingProvider) -> None:
@@ -247,6 +270,39 @@ def test_us12_ac2_empty_reply_sends_friendly_error() -> None:
     app.dependency_overrides.clear()
 
 
+def test_us09_ac6_runaway_reading_is_cut_at_what_can_be_saved() -> None:
+    use(RecordingProvider(chunks=["牌" * 6_000, "說" * 6_000, "不會送出"]))
+
+    events = lines(post("reading", THREE).text)
+
+    text = "".join(str(e["t"]) for e in events if "t" in e)
+    assert len(text) == 10_000
+    assert events[-1] == {"done": True}
+    app.dependency_overrides.clear()
+
+
+def test_us09_ac6_runaway_follow_up_answer_is_cut_at_5000_characters() -> None:
+    use(RecordingProvider(chunks=["好" * 7_000]))
+
+    events = lines(post("follow-up", follow_up_body()).text)
+
+    assert sum(len(str(e["t"])) for e in events if "t" in e) == 5_000
+    assert events[-1] == {"done": True}
+    app.dependency_overrides.clear()
+
+
+def test_us12_ac6_provider_is_reused_across_requests(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.config import get_settings
+    from app.routers.ai import get_llm_provider
+
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    get_settings.cache_clear()
+    try:
+        assert get_llm_provider() is get_llm_provider()
+    finally:
+        get_settings.cache_clear()
+
+
 def test_us12_ac3_missing_ai_settings_returns_503(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.config import get_settings
 
@@ -288,6 +344,15 @@ def test_sec01_ac2_self_harm_follow_up_stops_reply(provider: RecordingProvider) 
     assert provider.calls == []
 
 
+def test_sec01_ac5_everyday_question_is_read_normally(provider: RecordingProvider) -> None:
+    events = lines(
+        post("reading", {**THREE, "question": "最近工作好累，想放個假，該怎麼安排？"}).text
+    )
+
+    assert events == [{"t": "你好"}, {"t": "，我看到了"}, {"done": True}]
+    assert len(provider.calls) == 1
+
+
 # SEC-04 拒答不換模型
 
 
@@ -305,3 +370,55 @@ def test_sec04_ac1_refusal_shows_gentle_message_without_retry() -> None:
     ]
     assert len(refusing.calls) == 1
     app.dependency_overrides.clear()
+
+
+def test_sec04_ac3_normal_reply_calls_the_ai_exactly_once(provider: RecordingProvider) -> None:
+    events = lines(post("reading", THREE).text)
+
+    assert events[-1] == {"done": True}
+    assert len(provider.calls) == 1
+
+
+# US-27 練習模式
+
+PRACTICE = {**THREE, "user_reading": "愚者代表我想重新開始，高塔逆位是我在逃避改變。"}
+
+
+def test_us27_ac2_practice_sends_the_learners_reading_for_feedback(
+    provider: RecordingProvider,
+) -> None:
+    response = post("practice", PRACTICE)
+
+    assert response.status_code == 200
+    assert lines(response.text)[-1] == {"done": True}
+    system, messages = provider.calls[0]
+    assert "【練習模式：給學習者回饋】" in system
+    assert "解得好的地方" in system and "遺漏" in system
+    content = messages[0]["content"]
+    assert "<我的解讀>\n愚者代表我想重新開始" in content
+    assert "高塔（The Tower），逆位" in content
+
+
+@pytest.mark.parametrize("user_reading", ["", "   \n  "])
+def test_us27_ac3_blank_practice_reading_returns_422_without_calling_the_ai(
+    provider: RecordingProvider, user_reading: str
+) -> None:
+    response = post("practice", {**THREE, "user_reading": user_reading})
+
+    assert response.status_code == 422
+    assert provider.calls == []
+
+
+def test_us27_ac3_practice_reading_over_500_characters_returns_422(
+    provider: RecordingProvider,
+) -> None:
+    assert post("practice", {**THREE, "user_reading": "字" * 501}).status_code == 422
+
+
+def test_us27_ac4_self_harm_in_the_practice_reading_shows_helplines_without_ai(
+    provider: RecordingProvider,
+) -> None:
+    response = post("practice", {**THREE, "user_reading": "這組牌讓我覺得活著好累，想死"})
+
+    assert lines(response.text) == [CRISIS]
+    assert provider.calls == []

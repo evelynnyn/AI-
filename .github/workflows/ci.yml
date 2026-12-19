@@ -31,7 +31,7 @@ jobs:
       - run: ruff format --check .
       - run: mypy app
       # Integration tests skip themselves here; they run in the e2e job against local Supabase.
-      - run: pytest -m "not integration"
+      - run: pytest tests/unit
 
   frontend:
     name: Frontend lint, types, unit tests
@@ -60,6 +60,12 @@ jobs:
       CORS_ORIGINS: http://localhost:3000
       NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
       E2E_SUPABASE: "1"
+      # Fake AI replies: no API key and no cost in CI.
+      LLM_PROVIDER: mock
+      MOCK_LLM_DELAY: "0"
+      # Every E2E reading comes from the same IP; lift the daily limits (US-21, US-22) for the run.
+      AI_DAILY_LIMIT_PER_VISITOR: "100000"
+      AI_DAILY_LIMIT_SITE: "100000"
     steps:
       - uses: actions/checkout@v4
 
@@ -67,17 +73,23 @@ jobs:
       # and nothing to clean up because it disappears with the runner.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: "latest" asks the GitHub API, which can hit its rate limit.
+          version: 3.2.0
       - name: Start local Supabase
-        run: supabase start
+        # Skip services the tests never use: fewer image pulls, and no mail server
+        # fighting over port 54324 when the CLI retries a slow start.
+        run: supabase start -x studio,edge-runtime,mailpit,imgproxy
       - name: Export Supabase URL and anon key
         run: |
           eval "$(supabase status -o env)"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
           {
             echo "SUPABASE_URL=$API_URL"
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            # Throwaway local key; only the US-24 integration test uses it, to make a stats admin.
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5

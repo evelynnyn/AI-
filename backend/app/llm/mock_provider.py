@@ -26,7 +26,12 @@ class MockProvider:
             return
 
         last = messages[-1]["content"]
-        if len(messages) > 1:
+        if "【練習模式" in system:
+            text = (
+                "（測試用的假回饋）你解得好的地方：有抓到牌的重點。"
+                "可以再想想：牌在這個位置上的意義。"
+            )
+        elif len(messages) > 1:
             question = last.split("\n")[0]
             text = f"（測試用的假回答）你問「{question}」。先照顧好自己的節奏，再踏出下一步。"
         else:

@@ -24,7 +24,6 @@ class Card(BaseModel):
     id: str
     nameZh: str
     nameEn: str
-    image: str | None = None
     # Tarot cards have separate upright / reversed meanings; Lenormand cards have one.
     uprightKeywords: list[str] = []
     reversedKeywords: list[str] = []
@@ -63,6 +62,12 @@ class Reader(BaseModel):
     id: ReaderId
     name: str
     systemPrompt: str
+
+
+class Helpline(BaseModel):
+    name: str
+    number: str
+    note: str
 
 
 def _load(name: str) -> object:
@@ -105,10 +110,6 @@ def readers() -> dict[ReaderId, Reader]:
 
 
 @cache
-def art_scenes() -> dict[str, str]:
-    return TypeAdapter(dict[str, str]).validate_python(_load("tarot_art_scenes.json"))
-
-
-def art_scene(card: Card) -> str | None:
-    """Only cards whose illustration is shown on the site get a scene description."""
-    return art_scenes().get(card.id) if card.image else None
+def helplines() -> tuple[Helpline, ...]:
+    """Taiwan helplines for the crisis message (SEC-01); the frontend shows the same file."""
+    return tuple(TypeAdapter(list[Helpline]).validate_python(_load("helplines.json")))

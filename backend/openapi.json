@@ -36,7 +36,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/ai/follow-up": {
@@ -51,6 +56,41 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/FollowUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/practice": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Practice",
+        "description": "Practice mode: feedback on the learner's own reading (US-27).",
+        "operationId": "practice_api_v1_ai_practice_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeRequest"
               }
             }
           },
@@ -311,6 +351,90 @@
         }
       }
     },
+    "/api/v1/usage-events": {
+      "post": {
+        "tags": [
+          "usage"
+        ],
+        "summary": "Record Usage Event",
+        "operationId": "record_usage_event_api_v1_usage_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageEventCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usage-stats": {
+      "get": {
+        "tags": [
+          "usage"
+        ],
+        "summary": "Usage Stats",
+        "operationId": "usage_stats_api_v1_usage_stats_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageStats"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -405,6 +529,25 @@
         ],
         "title": "AiReadingRequest"
       },
+      "DailyVisitors": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "visitors": {
+            "type": "integer",
+            "title": "Visitors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "visitors"
+        ],
+        "title": "DailyVisitors"
+      },
       "DrawnCard": {
         "properties": {
           "position": {
@@ -492,7 +635,7 @@
           },
           "ai_reading": {
             "type": "string",
-            "maxLength": 4000,
+            "maxLength": 10000,
             "minLength": 1,
             "title": "Ai Reading"
           },
@@ -530,7 +673,7 @@
           },
           "answer": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 5000,
             "minLength": 1,
             "title": "Answer"
           }
@@ -579,6 +722,60 @@
           "email"
         ],
         "title": "Me"
+      },
+      "PracticeRequest": {
+        "properties": {
+          "reader": {
+            "type": "string",
+            "enum": [
+              "high-priestess",
+              "magician",
+              "fool"
+            ],
+            "title": "Reader",
+            "default": "high-priestess"
+          },
+          "spread": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "three",
+              "lenormand-three",
+              "lenormand-nine"
+            ],
+            "title": "Spread"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/AiCard"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "minItems": 1,
+            "title": "Cards"
+          },
+          "user_reading": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "User Reading"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spread",
+          "question",
+          "cards",
+          "user_reading"
+        ],
+        "title": "PracticeRequest",
+        "description": "Practice mode: the learner's own reading, for the reader to give feedback on (US-27)."
       },
       "Reading": {
         "properties": {
@@ -789,6 +986,24 @@
         "title": "ReadingUpdate",
         "description": "Fields filled in after the cards are drawn (US-14). Omitted fields stay as they are."
       },
+      "SpreadUsage": {
+        "properties": {
+          "spread": {
+            "type": "string",
+            "title": "Spread"
+          },
+          "readings": {
+            "type": "integer",
+            "title": "Readings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spread",
+          "readings"
+        ],
+        "title": "SpreadUsage"
+      },
       "Suggestions": {
         "properties": {
           "suggestions": {
@@ -849,7 +1064,7 @@
           },
           "ai_reading": {
             "type": "string",
-            "maxLength": 4000,
+            "maxLength": 10000,
             "minLength": 1,
             "title": "Ai Reading"
           }
@@ -862,6 +1077,91 @@
           "ai_reading"
         ],
         "title": "SuggestionsRequest"
+      },
+      "UsageEventCreate": {
+        "properties": {
+          "visitor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Visitor Id"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "visit",
+              "reading_completed"
+            ],
+            "title": "Event"
+          },
+          "spread": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "daily",
+                  "three",
+                  "lenormand-three",
+                  "lenormand-nine"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spread"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "visitor_id",
+          "event"
+        ],
+        "title": "UsageEventCreate"
+      },
+      "UsageStats": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DailyVisitors"
+            },
+            "type": "array",
+            "title": "Daily"
+          },
+          "visitors": {
+            "type": "integer",
+            "title": "Visitors"
+          },
+          "returning_visitors": {
+            "type": "integer",
+            "title": "Returning Visitors"
+          },
+          "return_rate": {
+            "type": "number",
+            "title": "Return Rate"
+          },
+          "spreads": {
+            "items": {
+              "$ref": "#/components/schemas/SpreadUsage"
+            },
+            "type": "array",
+            "title": "Spreads"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "daily",
+          "visitors",
+          "returning_visitors",
+          "return_rate",
+          "spreads"
+        ],
+        "title": "UsageStats"
       },
       "ValidationError": {
         "properties": {
