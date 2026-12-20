@@ -28,14 +28,14 @@ test("US-29 / US-13 / US-30: sign up, save a three-card reading to the account, 
   const username = `e2e${testInfo.project.name[0]}${Date.now().toString(36)}`;
   const question = "這個月的感情運勢如何？";
 
-  await test.step("US-29 AC3: a new user signs up and lands on the history page", async () => {
+  await test.step("US-29 AC3: a new user signs up and lands on the home page", async () => {
     await page.goto("/login");
     await page.getByRole("button", { name: "建立帳號" }).click();
     await page.getByLabel("帳號").fill(username);
     await page.getByLabel("密碼").fill("e2e-password-123");
     await page.getByRole("button", { name: "註冊" }).click();
     // The dev server compiles the page on first visit, so allow extra time.
-    await expect(page).toHaveURL(/\/readings/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/:\d+\/$/, { timeout: 30_000 });
   });
 
   await test.step("US-29 AC14: the header shows the username (hidden on phones to save space)", async () => {
