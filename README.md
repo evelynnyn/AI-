@@ -86,6 +86,10 @@ Project skills live in [.claude/skills/](.claude/skills/); Claude Code loads the
 | `pr-review` | Review a PR against the four gates (ACs, test alignment, real CI runs, decision) and ARCHITECTURE.md |
 | `local-checks` | Run everything CI runs locally: lint, types, unit, RLS integration and E2E with local Supabase |
 
+[.claude/launch.json](.claude/launch.json) tells Claude Code how to start the app (`frontend` on port 3000,
+`backend` on port 8000 with `backend/.env`), so it can open a change in its built-in browser and check it.
+The backend entry uses the macOS/Linux venv path; on Windows use `backend/.venv/Scripts/python.exe`.
+
 ## CI
 
 GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request and push to `main`:
