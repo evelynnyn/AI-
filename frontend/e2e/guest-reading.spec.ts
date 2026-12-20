@@ -71,4 +71,14 @@ test("US-01 / US-02 / US-03 / US-04 / US-05 / US-06 / US-08 / US-09 / US-10 / US
     await expect(page.getByText("測試用的假解讀")).toBeVisible();
     await expect(page.getByRole("button", { name: "開始洗牌" })).toHaveCount(0);
   });
+
+  await test.step("US-25 AC5: without the guest history, this device's copy still blocks a second draw", async () => {
+    // As if the card had been drawn signed in: only the device copy is left.
+    await page.evaluate(() => localStorage.removeItem("star-tarot:readings"));
+    await page.goto("/reading/daily");
+    await expect(page.getByText("今天的牌已經抽好了")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByRole("button", { name: "開始洗牌" })).toHaveCount(0);
+  });
 });
