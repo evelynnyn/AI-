@@ -1,9 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { streamFromApi } from "@/lib/api/stream";
+import { STORAGE_KEY } from "@/lib/history/local-store";
 import type { ReadingStore, SavedReading } from "@/lib/history/types";
+import { DEVICE_DAILY_KEY, rememberDaily } from "@/lib/tarot/daily";
 import { tarotDeck } from "@/lib/tarot/decks";
 
 vi.mock("@/lib/api/stream", async (importOriginal) => ({
@@ -28,9 +30,12 @@ const DAILY: SavedReading = {
   follow_ups: [],
 };
 
-function storeWith(readings: SavedReading[]): ReadingStore {
+function storeWith(
+  readings: SavedReading[],
+  kind: ReadingStore["kind"] = "local",
+): ReadingStore {
   return {
-    kind: "local",
+    kind,
     list: vi.fn(async () => readings),
     create: vi.fn(),
     update: vi.fn(async () => {}),
@@ -41,6 +46,8 @@ function storeWith(readings: SavedReading[]): ReadingStore {
 const drawScreen = <p>抽牌畫面</p>;
 
 describe("DailyGate", () => {
+  beforeEach(() => localStorage.clear());
+
   it("US-25 AC2: today's card and guidance come back, with no way to draw again", async () => {
     render(
       <DailyGate store={storeWith([DAILY])} now={NOW}>
@@ -88,5 +95,50 @@ describe("DailyGate", () => {
       expect.any(Function),
       expect.anything(),
     );
+  });
+
+  it("US-25 AC5: a card drawn as a guest today still counts after signing in", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([DAILY]));
+    render(
+      <DailyGate store={storeWith([], "cloud")} now={NOW}>
+        {drawScreen}
+      </DailyGate>,
+    );
+
+    expect(await screen.findByText("今天的牌已經抽好了")).toBeInTheDocument();
+    expect(screen.getByText("今天適合把想法說出口。")).toBeInTheDocument();
+    expect(screen.queryByText("抽牌畫面")).toBeNull();
+  });
+
+  it("US-25 AC5: a card drawn signed in today still counts after signing out", async () => {
+    rememberDaily({
+      question: DAILY.question,
+      reader: DAILY.reader,
+      cards: DAILY.cards,
+      created_at: DAILY.created_at,
+    });
+    render(
+      <DailyGate store={storeWith([], "local")} now={NOW}>
+        {drawScreen}
+      </DailyGate>,
+    );
+
+    expect(await screen.findByText("今天的牌已經抽好了")).toBeInTheDocument();
+    expect(screen.getAllByText("太陽").length).toBeGreaterThan(0);
+    expect(screen.queryByText("抽牌畫面")).toBeNull();
+  });
+
+  it("US-25 AC5: this device's copy from yesterday does not block today's draw", async () => {
+    localStorage.setItem(
+      DEVICE_DAILY_KEY,
+      JSON.stringify({ ...DAILY, created_at: "2026-12-16T10:00:00Z" }),
+    );
+    render(
+      <DailyGate store={storeWith([], "cloud")} now={NOW}>
+        {drawScreen}
+      </DailyGate>,
+    );
+
+    expect(await screen.findByText("抽牌畫面")).toBeInTheDocument();
   });
 });
