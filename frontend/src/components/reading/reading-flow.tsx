@@ -8,6 +8,7 @@ import { useReadingStore } from "@/hooks/use-reading-store";
 import { useReadingRitual } from "@/hooks/use-reading-ritual";
 import { useSaveReading } from "@/hooks/use-save-reading";
 import { trackReading } from "@/lib/analytics";
+import { rememberDaily } from "@/lib/tarot/daily";
 import { findCard, getDeck } from "@/lib/tarot/decks";
 import {
   DEFAULT_READER_ID,
@@ -101,7 +102,16 @@ export function ReadingFlow({ spreadId }: { spreadId: SpreadId }) {
     }
 
     if (complete) {
-      setCreatedAt(new Date().toISOString());
+      const now = new Date().toISOString();
+      setCreatedAt(now);
+      // One daily card per device, signed in or not (US-25 AC5).
+      if (spreadId === "daily")
+        rememberDaily({
+          question: question.trim(),
+          reader: readerId,
+          cards: complete,
+          created_at: now,
+        });
       void trackReading(spreadId); // usage numbers (US-24)
       saveReading({
         question: question.trim(),

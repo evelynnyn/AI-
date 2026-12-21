@@ -1,7 +1,10 @@
-/** Only allow redirects back into this site, never to another origin. */
+/**
+ * Only allow redirects back into this site, never to another origin. Without a page to
+ * return to, signing in goes to the home page (US-29 AC3).
+ */
 export function safeNextPath(
   next: string | null | undefined,
-  fallback = "/readings",
+  fallback = "/",
 ): string {
   if (
     !next ||

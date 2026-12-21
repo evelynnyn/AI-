@@ -4,8 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { PillLink } from "@/components/common/pill-button";
 import { useReadingStore } from "@/hooks/use-reading-store";
+import { localStore } from "@/lib/history/local-store";
 import type { ReadingStore, SavedReading } from "@/lib/history/types";
-import { findTodaysDaily } from "@/lib/tarot/daily";
+import { findTodaysDaily, rememberedDaily } from "@/lib/tarot/daily";
 import { findReader } from "@/lib/tarot/readers";
 import { toAiRequest } from "@/lib/tarot/reading";
 import { SPREADS } from "@/lib/tarot/spreads";
@@ -17,12 +18,31 @@ import { ReadingResult } from "./reading-result";
 type State =
   | { kind: "checking" }
   | { kind: "draw" }
-  | { kind: "drawn"; reading: SavedReading };
+  /** `store` holds the reading, so the AI result can be saved; null for the device copy. */
+  | { kind: "drawn"; reading: SavedReading; store: ReadingStore | null };
+
+/**
+ * Today's card from the current history, then this browser's guest history, then this
+ * device's copy (US-25 AC2, AC5). A failed read counts as "not found" for that source.
+ */
+async function findToday(
+  store: ReadingStore,
+  now: Date | undefined,
+): Promise<{ reading: SavedReading; store: ReadingStore | null } | null> {
+  const sources = store.kind === "local" ? [store] : [store, localStore];
+  for (const source of sources) {
+    const list = await source.list().catch(() => []);
+    const reading = findTodaysDaily(list, now);
+    if (reading) return { reading, store: source };
+  }
+  const copy = rememberedDaily(now);
+  return copy ? { reading: copy, store: null } : null;
+}
 
 /**
  * One daily card per day (US-25): if today's card (Taiwan time) is already drawn, show
- * it again with its guidance instead of the draw. If the history cannot be read, the
- * draw is shown, so the feature never gets stuck.
+ * it again with its guidance instead of the draw. Signing in or out on the same device
+ * does not give a second card. If nothing can be read, the draw is shown.
  */
 export function DailyGate({
   store,
@@ -39,14 +59,10 @@ export function DailyGate({
   useEffect(() => {
     if (!store) return;
     let live = true;
-    store
-      .list()
-      .then((list) => {
-        const reading = findTodaysDaily(list, now);
-        if (live)
-          setState(reading ? { kind: "drawn", reading } : { kind: "draw" });
-      })
-      .catch(() => live && setState({ kind: "draw" }));
+    findToday(store, now).then((found) => {
+      if (live)
+        setState(found ? { kind: "drawn", ...found } : { kind: "draw" });
+    });
     return () => {
       live = false;
     };
@@ -60,7 +76,7 @@ export function DailyGate({
     );
   }
   if (state.kind === "draw") return <>{children}</>;
-  return <TodaysCard reading={state.reading} store={store} />;
+  return <TodaysCard reading={state.reading} store={state.store} />;
 }
 
 function TodaysCard({
@@ -94,7 +110,7 @@ function TodaysCard({
           <ReaderSection
             reader={findReader(reading.reader)}
             reading={toAiRequest(reading)}
-            recordId={reading.id}
+            recordId={store ? reading.id : null}
             store={store}
             initialAiReading={reading.interpretation}
             initialFollowUps={reading.follow_ups}

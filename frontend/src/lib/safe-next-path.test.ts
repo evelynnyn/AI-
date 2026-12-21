@@ -13,14 +13,14 @@ describe("safeNextPath", () => {
     "https://evil.example",
     "//evil.example",
     "/\\evil.example",
-  ])("US-29 AC7: falls back to /readings for %s", (value) => {
-    expect(safeNextPath(value)).toBe("/readings");
+  ])("US-29 AC7: falls back to the home page for %s", (value) => {
+    expect(safeNextPath(value)).toBe("/");
   });
 
   it.each(["/login", "/login?next=%2Freadings", "/auth/callback?code=x"])(
     "US-29 AC12: never sends a signed-in user back to %s",
     (value) => {
-      expect(safeNextPath(value)).toBe("/readings");
+      expect(safeNextPath(value)).toBe("/");
     },
   );
 
