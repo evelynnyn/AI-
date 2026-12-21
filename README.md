@@ -14,7 +14,8 @@ Next.js 前端 + FastAPI 後端 + Supabase（登入、資料庫）。架構見 [
    cd backend
    uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt
    cp .env.example .env   # fill SUPABASE_URL, SUPABASE_ANON_KEY; LLM_PROVIDER=mock needs no AI key
-   .venv/Scripts/uvicorn app.main:app --reload --port 8000
+   .venv/bin/uvicorn app.main:app --reload --port 8000        # macOS / Linux
+   .venv\Scripts\uvicorn app.main:app --reload --port 8000    # Windows
    ```
 3. Frontend:
    ```bash
@@ -25,6 +26,14 @@ Next.js 前端 + FastAPI 後端 + Supabase（登入、資料庫）。架構見 [
    ```
 4. Open http://localhost:3000 and pick a spread. Guests can read right away (history stays in the browser);
    signed-in users' readings are saved to Supabase and listed at `/readings`.
+
+## Sign-in
+
+Users sign up with a username they choose (3–20 letters, digits or `_`, not case-sensitive) and a password;
+no email is asked for. Supabase Auth needs an email, so each username is stored as
+`<username>@star-tarot.example.com`, a reserved domain that never receives mail. A username can be registered
+once. After signing in from the header the user goes to the home page; sign-in links on other pages
+(history, collection, stats) return to that page.
 
 ## AI reader
 
@@ -43,7 +52,7 @@ one network (a classroom) shares a guest count, so sign in for demos or raise th
 ## Pages
 
 - `/reading/daily`: one card a day from the 22 major arcana, with a short guidance; reopening it the same
-  Taiwan day shows that card again (US-25).
+  Taiwan day shows that card again, whether the user has signed in or out since (US-25).
 - Result pages: 「存成圖卡」 makes a 1080×1920 image without the question, shared through the phone's share
   sheet or downloaded (US-26).
 - Question page: 「練習模式」 asks for your own reading first and the reader gives feedback before the full
@@ -52,7 +61,7 @@ one network (a classroom) shares a guest count, so sign in for demos or raise th
 - `/admin/stats`: daily visitors, returning visitors and readings per spread for the last 30 days (US-24).
   Only an anonymous browser id, the event and the spread are stored. To let an account see it, run in the
   Supabase SQL editor:
-  `insert into public.stats_admins (user_id) select id from auth.users where email = '<email>';`
+  `insert into public.stats_admins (user_id) select id from auth.users where email = '<username>@star-tarot.example.com';`
 
 ## Cloud Supabase
 
@@ -63,6 +72,17 @@ npx supabase login
 npx supabase link --project-ref <project-ref>
 npx supabase db push
 ```
+
+`db push` applies every migration, including the grant that lets signed-in users reach `readings`
+(newer projects no longer grant table access by default; RLS still limits each user to their own rows).
+
+Under Authentication > Sign In / Providers > Email, keep the Email provider **on** and turn **Confirm email off**:
+usernames have no real mailbox, so a confirmation email could never arrive.
+
+To point the app at the cloud project, put its URL and anon key (Project Settings > API) in `backend/.env`
+(`SUPABASE_URL`, `SUPABASE_ANON_KEY`) and `frontend/.env.local` (`NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`), then restart both. Free projects pause after about a week without use;
+restore them from the dashboard.
 
 Google sign-in: enable the Google provider under Authentication > Providers and add
 `http://localhost:3000/auth/callback` to the redirect URLs.
